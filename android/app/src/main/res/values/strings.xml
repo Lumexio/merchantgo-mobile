@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">merchantgo-mobile</string>
-    <string name="title_activity_main">merchantgo-mobile</string>
+    <string name="app_name">MerchantGo</string>
+    <string name="title_activity_main">MerchantGo</string>
     <string name="package_name">com.merchantgo.mobile</string>
     <string name="custom_url_scheme">com.merchantgo.mobile</string>
 </resources>
