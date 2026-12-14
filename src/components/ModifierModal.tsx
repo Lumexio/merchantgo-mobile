@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, Check } from 'lucide-react';
+import { X } from 'lucide-react';
 
 interface ModifierModalProps {
   item: any;
@@ -8,35 +8,17 @@ interface ModifierModalProps {
 }
 
 export const ModifierModal: React.FC<ModifierModalProps> = ({ item, onClose, onConfirm }) => {
-  const [selectedExtras, setSelectedExtras] = useState<any[]>([]);
-
-  const availableExtras = [
-    { name: 'Extra Truffle Cream', price: 2.50 },
-    { name: 'Double Protein Shot', price: 4.50 },
-    { name: 'Side Avocado Salsa', price: 2.00 },
-    { name: 'No Onions / Allergic', price: 0.00, alert: true }
-  ];
-
-  const toggleExtra = (extra: any) => {
-    if (selectedExtras.some(e => e.name === extra.name)) {
-      setSelectedExtras(selectedExtras.filter(e => e.name !== extra.name));
-    } else {
-      setSelectedExtras([...selectedExtras, extra]);
-    }
-  };
-
-  const calculateTotalPrice = () => {
-    const base = parseFloat(item.price.replace('$', ''));
-    const extrasSum = selectedExtras.reduce((sum, e) => sum + e.price, 0);
-    return (base + extrasSum).toFixed(2);
-  };
+  // Notes are free: the menu has no priced extras yet, and paid plans price orders from the menu on the server.
+  const [note, setNote] = useState<string>(item.note || '');
+  const price = parseFloat(String(item.price).replace('$', '')) || 0;
 
   const handleAdd = () => {
-    const customTitle = `${item.name}${selectedExtras.length ? ' (' + selectedExtras.map(e => e.name).join(', ') + ')' : ''}`;
+    const trimmed = note.trim().slice(0, 80);
     onConfirm({
       ...item,
-      customName: customTitle,
-      calculatedPrice: parseFloat(calculateTotalPrice())
+      note: trimmed || undefined,
+      customName: trimmed ? `${item.name} (${trimmed})` : item.name,
+      calculatedPrice: price,
     });
   };
 
@@ -48,58 +30,27 @@ export const ModifierModal: React.FC<ModifierModalProps> = ({ item, onClose, onC
         </button>
 
         <span style={{ fontSize: '0.8rem', textTransform: 'uppercase', color: '#00b368', fontWeight: 800, display: 'block', marginBottom: '6px' }}>
-          Ingredient Engineering & Modifiers
+          Kitchen note
         </span>
         <h2 style={{ fontSize: '2.2rem', marginBottom: '10px', color: 'var(--text-main)' }}>{item.name}</h2>
-        <span style={{ fontSize: '1.3rem', color: '#00b368', fontWeight: 800, fontFamily: 'Outfit', display: 'block', marginBottom: '24px' }}>
-          Base Price: {item.price}
-        </span>
 
-        <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700, display: 'block', marginBottom: '14px' }}>
-          Tap to add extra ingredients or kitchen notices:
-        </span>
-
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(1, 1fr)', gap: '12px', marginBottom: '28px' }}>
-          {availableExtras.map((ex, idx) => {
-            const isSelected = selectedExtras.some(e => e.name === ex.name);
-            return (
-              <div 
-                key={idx} 
-                onClick={() => toggleExtra(ex)}
-                style={{
-                  padding: '16px 20px',
-                  borderRadius: '14px',
-                  background: isSelected ? 'rgba(0, 179, 104, 0.15)' : 'var(--glass-overlay)',
-                  border: isSelected ? '2px solid #00b368' : '1px solid var(--border-glass)',
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  cursor: 'pointer',
-                  transition: 'all 0.15s'
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                  <div style={{ width: '24px', height: '24px', borderRadius: '8px', border: '2px solid rgba(255,255,255,0.3)', backgroundColor: isSelected ? '#00b368' : 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    {isSelected && <Check size={16} color="#000" />}
-                  </div>
-                  <span style={{ fontWeight: 700, fontSize: '1.05rem', color: ex.alert ? 'var(--accent-error)' : 'var(--text-main)' }}>{ex.name}</span>
-                </div>
-                <span style={{ fontWeight: 800, color: '#00b368', fontSize: '1rem' }}>
-                  {ex.price > 0 ? `+ $${ex.price.toFixed(2)}` : 'FREE'}
-                </span>
-              </div>
-            );
-          })}
-        </div>
+        <label style={{ fontSize: '0.85rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700, display: 'block', marginBottom: '14px' }}>
+          Kitchen note (allergies, no onions...)
+          <input
+            type="text" value={note} maxLength={80} aria-label="Kitchen note"
+            onChange={event => setNote(event.target.value)}
+            style={{ display: 'block', width: '100%', marginTop: '10px', minHeight: '48px', padding: '12px 16px', borderRadius: '14px', border: '1px solid var(--border-glass)', background: 'var(--glass-overlay)', color: 'var(--text-main)', fontSize: '1.05rem', textTransform: 'none' }}
+          />
+        </label>
 
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: '20px', borderTop: '1px solid var(--border-glass)' }}>
           <div>
-            <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)', display: 'block' }}>Total Item Calculation:</span>
-            <strong style={{ fontSize: '2.2rem', fontFamily: 'Outfit', color: 'var(--text-main)' }}>${calculateTotalPrice()}</strong>
+            <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)', display: 'block' }}>Item price:</span>
+            <strong style={{ fontSize: '2.2rem', fontFamily: 'Outfit', color: 'var(--text-main)' }}>${price.toFixed(2)}</strong>
           </div>
           
           <button onClick={handleAdd} className="btn-staff" style={{ padding: '16px 36px', fontSize: '1.15rem' }}>
-            Confirm Modifiers & Save →
+            Save →
           </button>
         </div>
       </div>

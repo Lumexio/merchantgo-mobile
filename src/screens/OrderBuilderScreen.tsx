@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Lock, Search, Plus, Minus, Utensils, Zap } from 'lucide-react';
 import { ModifierModal } from '../components/ModifierModal';
-import { fetchMenuCatalog, flushOfflineQueue, settleExpressOrder, submitOrderToCloud, fetchActiveOrders, enqueueOfflineOperation } from '../api/cloudClient';
+import { buildOrderPayload, fetchMenuCatalog, flushOfflineQueue, settleExpressOrder, submitOrderToCloud, fetchActiveOrders, enqueueOfflineOperation } from '../api/cloudClient';
 import type { MerchantSession } from '../api/cloudClient';
 import { ShiftControl } from '../components/ShiftControl';
 import { AdminSettings } from '../components/AdminSettings';
@@ -71,6 +71,9 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
     } else {
       setCart([...cart, {
         id: Math.random().toString(),
+        menuItemId: modifiedItem.id,
+        name: modifiedItem.name,
+        note: modifiedItem.note,
         customName: modifiedItem.customName,
         price: modifiedItem.calculatedPrice,
         qty: 1
@@ -83,7 +86,7 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
     if (editingCartItemIdx !== null) {
       const updated = [...cart];
       updated[editingCartItemIdx].customName = modifiedItem.customName;
-      updated[editingCartItemIdx].price = modifiedItem.calculatedPrice;
+      updated[editingCartItemIdx].note = modifiedItem.note;
       setCart(updated);
     }
     setEditingCartItemIdx(null);
@@ -153,26 +156,25 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
   }, [session]);
 
   useEffect(() => {
-    if (showMyOrders) {
-      if (session.offline) {
-        setMyOrders(listLocalOrders().filter((o: any) => o.operatorName === activeOperator));
-      } else {
-        fetchActiveOrders(session.token || '').then((orders: any[]) => {
-          setMyOrders(orders.filter(o => o.server === activeOperator));
-        }).catch(() => null);
-      }
+    if (!showMyOrders) return;
+    if (session.offline) {
+      setMyOrders(listLocalOrders().filter((o: any) => o.operatorName === activeOperator));
+      return;
     }
+    const refresh = () => fetchActiveOrders(session.token || '').then((orders: any[]) => {
+      setMyOrders(orders.filter(o => o.server === activeOperator));
+    }).catch(() => null);
+    refresh();
+    // Picks up settles, voids and transfers made at the cashier while the list is open.
+    const interval = setInterval(refresh, 10000);
+    return () => clearInterval(interval);
   }, [showMyOrders, activeOperator, session]);
 
   const handleTableOrderConfirm = async () => {
     if (cart.length === 0) return;
     setSubmitting(true);
     try {
-      const payload = {
-        table: selectedTable,
-        total: cartTotal,
-        items: cart.map(item => `${item.customName} x${item.qty}`),
-      };
+      const payload = buildOrderPayload(cart, { table: selectedTable });
       if (!session.offline) {
         try { await submitOrderToCloud(payload, session.token || ''); } catch (e: any) { if (e.message.includes('fetch') || e.message.includes('Network')) enqueueOfflineOperation({ kind: 'create_order', payload, created_at: new Date().toISOString() }); else throw e; }
       } else {
@@ -212,12 +214,7 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
         }
       }
 
-      const payload = {
-        paymentMethod,
-        table: selectedTable,
-        total: cartTotal,
-        items: cart.map(item => `${item.customName} x${item.qty}`),
-      };
+      const payload = buildOrderPayload(cart, { paymentMethod, table: selectedTable });
       if (!session.offline) {
         try { await settleExpressOrder(payload, session.token || ''); } catch (e: any) { if (e.message.includes('fetch') || e.message.includes('Network')) enqueueOfflineOperation({ kind: 'settle_order', payload, created_at: new Date().toISOString() }); else throw e; }
       } else {
@@ -483,7 +480,7 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
 
       {editingCartItemIdx !== null && (
         <ModifierModal 
-          item={{ name: cart[editingCartItemIdx].customName, price: `$${cart[editingCartItemIdx].price.toFixed(2)}` }}
+          item={{ name: cart[editingCartItemIdx].name || cart[editingCartItemIdx].customName, note: cart[editingCartItemIdx].note, price: `$${cart[editingCartItemIdx].price.toFixed(2)}` }}
           onClose={() => setEditingCartItemIdx(null)}
           onConfirm={handleUpdateCartItem}
         />
