@@ -35,11 +35,11 @@ function authorized(token: string, json = false): Record<string, string> {
   };
 }
 
-export function authenticatePin(pin: string): Promise<MerchantSession> {
+export function authenticatePin(stationCode: string, pin: string): Promise<MerchantSession> {
   return request('/auth/pin', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ pin }),
+    body: JSON.stringify({ stationCode, pin }),
   });
 }
 

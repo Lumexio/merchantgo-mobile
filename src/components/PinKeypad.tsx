@@ -4,6 +4,8 @@ import { authenticatePin } from '../api/cloudClient';
 import type { MerchantSession } from '../api/cloudClient';
 import { authenticateLocalPin, hasLocalRegister } from '../localPos';
 
+const STATION_CODE_KEY = 'merchantgo.mobile.stationCode';
+
 interface PinKeypadProps {
   onAuthenticate: (session: MerchantSession) => void;
 }
@@ -11,6 +13,9 @@ interface PinKeypadProps {
 export const PinKeypad: React.FC<PinKeypadProps> = ({ onAuthenticate }) => {
   const [pin, setPin] = useState<string>('');
   const [error, setError] = useState<string | null>(null);
+  // Offline registers check PINs on the device; cloud sign-in needs the restaurant's station code from the web Staff screen.
+  const cloud = !hasLocalRegister();
+  const [stationCode, setStationCode] = useState<string>(() => localStorage.getItem(STATION_CODE_KEY) || '');
 
   const handlePress = (num: string) => {
     if (pin.length < 4) {
@@ -25,7 +30,11 @@ export const PinKeypad: React.FC<PinKeypadProps> = ({ onAuthenticate }) => {
 
   const verifyPin = async (code: string) => {
     try {
-      onAuthenticate(await (hasLocalRegister() ? authenticateLocalPin(code) : authenticatePin(code)));
+      if (!cloud) return onAuthenticate(await authenticateLocalPin(code));
+      if (!stationCode.trim()) throw new Error('Enter the station code first');
+      const session = await authenticatePin(stationCode, code);
+      localStorage.setItem(STATION_CODE_KEY, stationCode);
+      onAuthenticate(session);
     } catch (authError) {
       setError(authError instanceof Error ? authError.message : 'Invalid staff PIN');
     } finally {
@@ -49,6 +58,18 @@ export const PinKeypad: React.FC<PinKeypadProps> = ({ onAuthenticate }) => {
         <p style={{ color: 'var(--text-muted)', fontSize: '0.95rem', marginBottom: '28px' }}>
           Enter your 4-digit waitstaff PIN code to unlock assigned accounts and submit table orders.
         </p>
+
+        {cloud && (
+          <input
+            type="text"
+            autoCapitalize="characters"
+            placeholder="Station code"
+            aria-label="Station code"
+            value={stationCode}
+            onChange={(event) => setStationCode(event.target.value.toUpperCase())}
+            style={{ width: '100%', minHeight: '48px', marginBottom: '24px', padding: '12px 16px', borderRadius: '12px', border: '1px solid var(--border-glass)', background: 'var(--glass-overlay)', color: 'var(--text-main)', fontSize: '1.1rem', textAlign: 'center', letterSpacing: '0.15em' }}
+          />
+        )}
 
         <div style={{ display: 'flex', justifyContent: 'center', gap: '16px', marginBottom: '32px' }}>
           {[0, 1, 2, 3].map((idx) => (
