@@ -31,7 +31,6 @@ export function AdminSettings({ operator, onClose }: Props) {
   const [incoming, setIncoming] = useState<LocalSnapshot | null>(null);
 
   const [terminalProvider, setTerminalProvider] = useState(localStorage.getItem('terminal_provider') || 'NONE');
-  const [terminalId, setTerminalId] = useState(localStorage.getItem('terminal_id') || '');
 
   const authenticate = async (register: boolean) => {
     try {
@@ -130,14 +129,12 @@ export function AdminSettings({ operator, onClose }: Props) {
         
         <section style={{ display: 'grid', gap: '10px', marginTop: '24px' }}>
           <h3>{t.admin.terminal}</h3>
+          <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>{t.admin.terminalHint}</p>
           <select value={terminalProvider} onChange={e => { setTerminalProvider(e.target.value); localStorage.setItem('terminal_provider', e.target.value) }} style={inputStyle}>
             <option value="NONE">{t.admin.manualEntry}</option>
             <option value="CLIP">Clip Terminal</option>
             <option value="MERCADOPAGO">MercadoPago Point</option>
           </select>
-          {terminalProvider !== 'NONE' && (
-            <input placeholder={t.admin.terminalId} aria-label={t.admin.terminalId} value={terminalId} onChange={e => { setTerminalId(e.target.value); localStorage.setItem('terminal_id', e.target.value) }} style={inputStyle} />
-          )}
         </section>
         {status && <p style={{ marginTop: '18px', color: 'var(--accent-success)' }}>{status}</p>}
       </div>
