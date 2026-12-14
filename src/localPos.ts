@@ -1,3 +1,4 @@
+import { format, strings } from './i18n';
 import type { MerchantSession } from './api/cloudClient';
 
 const PREFIX = 'merchantgo.mobile.local.';
@@ -115,7 +116,7 @@ function config(): LocalConfig | null {
 
 function requireConfig(): LocalConfig {
   const value = config();
-  if (!value) throw new Error('Initialize the local register first');
+  if (!value) throw new Error(strings().errors.initFirst);
   return value;
 }
 
@@ -147,7 +148,7 @@ function sessionFor(staff: LocalStaff, local: LocalConfig): MerchantSession {
 }
 
 function assertPin(pin: string) {
-  if (!/^\d{4}$/.test(pin)) throw new Error('Use a 4 digit staff PIN');
+  if (!/^\d{4}$/.test(pin)) throw new Error(strings().errors.pinFormat);
 }
 
 function mergeCollection<T extends Revisioned>(
@@ -200,9 +201,9 @@ export async function createLocalAdmin(
 export async function addLocalStaff(name: string, pin: string): Promise<void> {
   assertPin(pin);
   const local = requireConfig();
-  if (local.mode === 'SOLO_FOOD_TRUCK') throw new Error('Solo Food Truck mode uses the admin as its only operator');
+  if (local.mode === 'SOLO_FOOD_TRUCK') throw new Error(strings().errors.soloOnlyAdmin);
   const pinHash = await hashPin(pin);
-  if (local.staff.some(member => member.pinHash === pinHash)) throw new Error('That PIN is already assigned');
+  if (local.staff.some(member => member.pinHash === pinHash)) throw new Error(strings().errors.pinTaken);
   local.staff.push({
     id: crypto.randomUUID(),
     deviceId: local.deviceId,
@@ -219,9 +220,9 @@ export async function authenticateLocalPin(pin: string): Promise<MerchantSession
   const local = requireConfig();
   const pinHash = await hashPin(pin);
   const staff = local.staff.find(member => member.active && member.pinHash === pinHash);
-  if (!staff) throw new Error('Invalid local staff PIN');
+  if (!staff) throw new Error(strings().errors.invalidPin);
   const shift = getLocalShift();
-  if (shift && shift.staffId !== staff.id) throw new Error(`${shift.staffName} must close the current shift first`);
+  if (shift && shift.staffId !== staff.id) throw new Error(format(strings().errors.closeShiftFirst, { name: shift.staffName }));
   return sessionFor(staff, local);
 }
 
@@ -245,7 +246,7 @@ export function recordLocalOrder(
 ) {
   const local = requireConfig();
   const shift = getLocalShift();
-  if (!shift) throw new Error('Start a staff shift before recording orders');
+  if (!shift) throw new Error(strings().errors.startShiftOrders);
   const now = new Date().toISOString();
   const orders = read<LocalOrder[]>(ORDERS_KEY, []);
   orders.push({
@@ -270,7 +271,7 @@ export function recordLocalOrder(
 export function closeLocalShift(): LocalZReport {
   const local = requireConfig();
   const shift = getLocalShift();
-  if (!shift) throw new Error('Start a staff shift before generating a Z-report');
+  if (!shift) throw new Error(strings().errors.startShiftZ);
   const closedAt = new Date().toISOString();
   const allOrders = read<LocalOrder[]>(ORDERS_KEY, []);
   const shiftOrders = allOrders.filter(order => order.status === 'SETTLED' && order.shiftId === shift.id);
@@ -323,9 +324,9 @@ export function getLocalCatalog(): LocalMenuItem[] {
 export function addLocalMenuItem(name: string, category: string, price: number, type: 'ITEM' | 'INGREDIENT' = 'ITEM'): LocalMenuItem[] {
   const local = requireConfig();
   const items = getLocalCatalog();
-  if (!name.trim()) throw new Error('Menu item name is required');
-  if (!Number.isFinite(price) || price < 0) throw new Error('Enter a valid price or cost');
-  if (items.length >= 25) throw new Error('Free offline menus support up to 25 items');
+  if (!name.trim()) throw new Error(strings().errors.menuNameRequired);
+  if (!Number.isFinite(price) || price < 0) throw new Error(strings().errors.invalidPrice);
+  if (items.length >= 25) throw new Error(strings().errors.freeMenuLimit);
   const next = [...items, {
     id: `ITEM-${Date.now().toString(36).toUpperCase()}`,
     deviceId: local.deviceId,
@@ -371,7 +372,7 @@ export function createLocalSnapshot(): LocalSnapshot {
 
 export function previewLocalMerge(snapshot: LocalSnapshot): MergePreview {
   if (snapshot?.schema !== SNAPSHOT_SCHEMA || snapshot.version !== SNAPSHOT_VERSION) {
-    throw new Error('Unsupported MerchantGo snapshot');
+    throw new Error(strings().errors.unsupportedSnapshot);
   }
   const local = createLocalSnapshot();
   const mutable = ['menuItems', 'branches', 'staffProfiles'] as const;
@@ -438,7 +439,7 @@ export function listSettledLocalOrders(): LocalOrder[] {
 export function refundLocalOrder(orderId: string) {
   const orders = read<LocalOrder[]>(ORDERS_KEY, []);
   const order = orders.find(entry => entry.id === orderId);
-  if (!order || order.status !== 'SETTLED') throw new Error('Cannot refund an unsettled or missing account');
+  if (!order || order.status !== 'SETTLED') throw new Error(strings().errors.refundUnsettled);
   write(ORDERS_KEY, orders.map(entry => entry.id === orderId 
     ? { ...entry, status: 'REFUNDED', settledAt: new Date().toISOString() } 
     : entry));

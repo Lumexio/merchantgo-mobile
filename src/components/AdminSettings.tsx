@@ -1,3 +1,4 @@
+import { useI18n } from '../i18n';
 import { useState } from 'react';
 import {
   connectGoogleDrive,
@@ -22,6 +23,7 @@ interface Props {
 }
 
 export function AdminSettings({ operator, onClose }: Props) {
+  const { t } = useI18n();
   const [account, setAccount] = useState<MerchantSession | null>(null);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -40,7 +42,7 @@ export function AdminSettings({ operator, onClose }: Props) {
       setAccount(next);
       setStatus(`Connected as ${next.name} on the ${next.plan} plan.`);
     } catch (error) {
-      setStatus(error instanceof Error ? error.message : 'Account connection failed');
+      setStatus(error instanceof Error ? error.message : t.admin.connectFailed);
     }
   };
 
@@ -68,22 +70,22 @@ export function AdminSettings({ operator, onClose }: Props) {
       <div className="glass-tablet" style={{ maxWidth: '620px', margin: '20px auto', padding: '32px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: '16px', marginBottom: '24px' }}>
           <div>
-            <h2>Admin settings & sync</h2>
-            <p style={{ color: 'var(--text-muted)' }}>Local POS data remains on this device until you explicitly upload or merge it.</p>
+            <h2>{t.admin.title}</h2>
+            <p style={{ color: 'var(--text-muted)' }}>{t.admin.body}</p>
           </div>
-          <button onClick={onClose} className="btn-secondary">Close</button>
+          <button onClick={onClose} className="btn-secondary">{t.admin.close}</button>
         </div>
 
         {/* Menu items section extracted to MenuRegistrationModal per ponytail simplifications */}
 
         {!account ? (
           <section style={{ display: 'grid', gap: '12px', marginBottom: '24px' }}>
-            <h3>Connect MerchantGo account</h3>
-            <input type="email" value={email} onChange={event => setEmail(event.target.value)} placeholder="Email" style={inputStyle} />
-            <input type="password" value={password} onChange={event => setPassword(event.target.value)} placeholder="Password" style={inputStyle} />
+            <h3>{t.admin.connectAccount}</h3>
+            <input type="email" value={email} onChange={event => setEmail(event.target.value)} placeholder={t.admin.email} aria-label={t.admin.email} style={inputStyle} />
+            <input type="password" value={password} onChange={event => setPassword(event.target.value)} placeholder={t.admin.password} aria-label={t.admin.password} style={inputStyle} />
             <div style={{ display: 'flex', gap: '10px' }}>
-              <button onClick={() => authenticate(false)} className="btn-staff" style={{ flex: 1, padding: '12px' }}>Log in</button>
-              <button onClick={() => authenticate(true)} className="btn-secondary" style={{ flex: 1, padding: '12px' }}>Register</button>
+              <button onClick={() => authenticate(false)} className="btn-staff" style={{ flex: 1, padding: '12px' }}>{t.admin.logIn}</button>
+              <button onClick={() => authenticate(true)} className="btn-secondary" style={{ flex: 1, padding: '12px' }}>{t.admin.register}</button>
             </div>
           </section>
         ) : (
@@ -91,28 +93,28 @@ export function AdminSettings({ operator, onClose }: Props) {
             <strong>{account.name} · {account.plan}</strong>
             {account.plan === 'FREE' && (
               <div style={{ display: 'flex', gap: '10px' }}>
-                <button onClick={() => connectGoogleDrive(account.token || '')} className="btn-secondary">Connect Google Drive</button>
+                <button onClick={() => connectGoogleDrive(account.token || '')} className="btn-secondary">{t.admin.connectDrive}</button>
                 <button onClick={async () => {
                   const result = await googleDriveStatus(account.token || '');
-                  setStatus(result.connected ? 'Google Drive is connected.' : 'Google Drive is not connected.');
-                }} className="btn-secondary">Check Drive status</button>
+                  setStatus(result.connected ? t.admin.driveConnected : t.admin.driveNotConnected);
+                }} className="btn-secondary">{t.admin.checkDrive}</button>
               </div>
             )}
             <button onClick={async () => {
               await previewSnapshot(createLocalSnapshot(), account);
               await pushSnapshot(createLocalSnapshot(), account);
-              setStatus('Local snapshot uploaded after explicit confirmation.');
-            }} className="btn-staff" style={{ padding: '12px' }}>Upload local data to connected account</button>
-            <button onClick={async () => stage(await pullSnapshot(account))} className="btn-secondary" style={{ padding: '12px' }}>Preview remote merge</button>
-            <button onClick={() => { setAccount(null); setPassword(''); setStatus('Account disconnected; local POS data was preserved.'); }} className="btn-secondary">Disconnect account</button>
+              setStatus(t.admin.uploaded);
+            }} className="btn-staff" style={{ padding: '12px' }}>{t.admin.upload}</button>
+            <button onClick={async () => stage(await pullSnapshot(account))} className="btn-secondary" style={{ padding: '12px' }}>{t.admin.previewRemote}</button>
+            <button onClick={() => { setAccount(null); setPassword(''); setStatus(t.admin.disconnected); }} className="btn-secondary">{t.admin.disconnect}</button>
           </section>
         )}
 
         <section style={{ display: 'grid', gap: '10px' }}>
-          <h3>Local backup</h3>
-          <button onClick={download} className="btn-secondary">Export local snapshot</button>
+          <h3>{t.admin.backup}</h3>
+          <button onClick={download} className="btn-secondary">{t.admin.export}</button>
           <label className="btn-secondary" style={{ textAlign: 'center', cursor: 'pointer' }}>
-            Preview snapshot file
+            {t.admin.previewFile}
             <input type="file" accept="application/json" hidden onChange={async event => {
               const file = event.target.files?.[0];
               if (file) stage(JSON.parse(await file.text()) as LocalSnapshot);
@@ -120,21 +122,21 @@ export function AdminSettings({ operator, onClose }: Props) {
           </label>
           {incoming && (
             <div style={{ display: 'flex', gap: '10px' }}>
-              <button onClick={() => { commitLocalMerge(incoming, 'local'); setIncoming(null); setStatus('Merge committed; local values kept for conflicts.'); }} className="btn-secondary" style={{ flex: 1 }}>Merge, keep local conflicts</button>
-              <button onClick={() => { commitLocalMerge(incoming, 'remote'); setIncoming(null); setStatus('Merge committed; remote values chosen for conflicts.'); }} className="btn-secondary" style={{ flex: 1 }}>Merge, use remote conflicts</button>
+              <button onClick={() => { commitLocalMerge(incoming, 'local'); setIncoming(null); setStatus(t.admin.mergedLocal); }} className="btn-secondary" style={{ flex: 1 }}>{t.admin.mergeLocal}</button>
+              <button onClick={() => { commitLocalMerge(incoming, 'remote'); setIncoming(null); setStatus(t.admin.mergedRemote); }} className="btn-secondary" style={{ flex: 1 }}>{t.admin.mergeRemote}</button>
             </div>
           )}
         </section>
         
         <section style={{ display: 'grid', gap: '10px', marginTop: '24px' }}>
-          <h3>Payment Terminal (ponytail: direct localStorage)</h3>
+          <h3>{t.admin.terminal}</h3>
           <select value={terminalProvider} onChange={e => { setTerminalProvider(e.target.value); localStorage.setItem('terminal_provider', e.target.value) }} style={inputStyle}>
-            <option value="NONE">Manual Entry (No Integration)</option>
+            <option value="NONE">{t.admin.manualEntry}</option>
             <option value="CLIP">Clip Terminal</option>
             <option value="MERCADOPAGO">MercadoPago Point</option>
           </select>
           {terminalProvider !== 'NONE' && (
-            <input placeholder="Terminal Pairing Code / ID" value={terminalId} onChange={e => { setTerminalId(e.target.value); localStorage.setItem('terminal_id', e.target.value) }} style={inputStyle} />
+            <input placeholder={t.admin.terminalId} aria-label={t.admin.terminalId} value={terminalId} onChange={e => { setTerminalId(e.target.value); localStorage.setItem('terminal_id', e.target.value) }} style={inputStyle} />
           )}
         </section>
         {status && <p style={{ marginTop: '18px', color: 'var(--accent-success)' }}>{status}</p>}

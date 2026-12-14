@@ -1,3 +1,4 @@
+import { format, useI18n } from '../i18n';
 import { useState } from 'react';
 import { Clock3, LogOut, UserCheck } from 'lucide-react';
 import { addLocalStaff, closeLocalShift, getLocalMode, getLocalShift, startLocalShift, getLocalShiftStats, listSettledLocalOrders, refundLocalOrder } from '../localPos';
@@ -10,6 +11,7 @@ interface ShiftControlProps {
 }
 
 export function ShiftControl({ offline, onLock, onShiftChange }: ShiftControlProps) {
+  const { t } = useI18n();
   const [shift, setShift] = useState<LocalShift | null>(() => getLocalShift());
   const [open, setOpen] = useState(false);
   const [pin, setPin] = useState('');
@@ -26,33 +28,33 @@ export function ShiftControl({ offline, onLock, onShiftChange }: ShiftControlPro
       setError('');
       setOpen(false);
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'Unable to start shift');
+      setError(caught instanceof Error ? caught.message : t.shift.startFailed);
     }
   };
 
   const close = () => {
     try {
       const report = closeLocalShift();
-      alert(`Z-report ${report.id}: ${report.orderCount} orders, $${report.grossRevenue.toFixed(2)} gross.`);
+      alert(format(t.shift.zSummary, { id: report.id, count: report.orderCount, gross: `$${report.grossRevenue.toFixed(2)}` }));
       setShift(null);
       onShiftChange(null);
       setOpen(false);
       onLock();
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'Unable to close shift');
+      setError(caught instanceof Error ? caught.message : t.shift.closeFailed);
     }
   };
 
   const addCrew = async () => {
-    const name = window.prompt('Crew member name');
+    const name = window.prompt(t.shift.crewName);
     if (!name) return;
-    const crewPin = window.prompt('Assign a unique 4 digit PIN');
+    const crewPin = window.prompt(t.shift.crewPin);
     if (!crewPin) return;
     try {
       await addLocalStaff(name, crewPin);
-      alert(`${name} can now unlock this register with their PIN.`);
+      alert(format(t.shift.crewAdded, { name }));
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'Unable to add crew member');
+      setError(caught instanceof Error ? caught.message : t.shift.crewFailed);
     }
   };
 
@@ -60,14 +62,14 @@ export function ShiftControl({ offline, onLock, onShiftChange }: ShiftControlPro
     <>
       <button onClick={() => setOpen(true)} className="btn-secondary" style={{ padding: '10px 14px', color: shift ? 'var(--accent-success)' : '#ffb800' }}>
         {shift ? <UserCheck size={16} /> : <Clock3 size={16} />}
-        {shift ? `Shift: ${shift.staffName}` : 'Start staff shift'}
+        {shift ? format(t.shift.button, { name: shift.staffName }) : t.shift.start}
       </button>
       {open && (
         <div style={{ position: 'fixed', inset: 0, zIndex: 250, background: 'rgba(0,0,0,.85)', display: 'grid', placeItems: 'center', padding: '24px' }}>
           <div className="glass-tablet" style={{ width: '100%', maxWidth: '420px', padding: '32px' }}>
-            <h2 style={{ marginBottom: '8px' }}>{shift ? 'Active staff shift' : 'Start staff shift'}</h2>
+            <h2 style={{ marginBottom: '8px' }}>{shift ? t.shift.active : t.shift.start}</h2>
             <p style={{ color: 'var(--text-muted)', marginBottom: '20px' }}>
-              {shift ? `Started ${new Date(shift.openedAt).toLocaleString()}.` : 'Enter your local staff PIN.'}
+              {shift ? format(t.shift.started, { time: new Date(shift.openedAt).toLocaleString() }) : t.shift.enterPin}
             </p>
             {!shift && (
               <input
@@ -77,14 +79,15 @@ export function ShiftControl({ offline, onLock, onShiftChange }: ShiftControlPro
                 value={pin}
                 onChange={event => setPin(event.target.value.replace(/\D/g, '').slice(0, 8))}
                 onKeyDown={event => event.key === 'Enter' && start()}
-                placeholder="Staff PIN"
+                placeholder={t.shift.pin}
+                aria-label={t.shift.pin}
                 style={{ width: '100%', padding: '14px', borderRadius: '10px', background: 'rgba(0,0,0,.4)', border: '1px solid var(--border-glass)', color: 'var(--text-main)', marginBottom: '12px' }}
               />
             )}
             {shift && (
               <div style={{ marginBottom: '20px', background: 'var(--bg-input)', padding: '16px', borderRadius: '8px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '12px' }}>
-                  <span>Total Sales:</span>
+                  <span>{t.shift.totalSales}</span>
                   <span style={{ color: 'var(--accent-success)', fontWeight: 'bold' }}>${getLocalShiftStats().totalSales.toFixed(2)}</span>
                 </div>
                 <div style={{ maxHeight: '180px', overflowY: 'auto' }}>
@@ -97,7 +100,7 @@ export function ShiftControl({ offline, onLock, onShiftChange }: ShiftControlPro
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                         <span style={{ textDecoration: order.status === 'REFUNDED' ? 'line-through' : 'none' }}>${order.total.toFixed(2)}</span>
                         {order.status !== 'REFUNDED' && (
-                          <button onClick={() => { if(window.confirm('Void?')) { refundLocalOrder(order.id); setOpen(false); setTimeout(() => setOpen(true), 10); } }} className="btn-secondary" style={{ padding: '4px 8px', fontSize: '0.7rem', color: '#ff4444' }}>Void</button>
+                          <button onClick={() => { if(window.confirm(t.shift.voidConfirm)) { refundLocalOrder(order.id); setOpen(false); setTimeout(() => setOpen(true), 10); } }} className="btn-secondary" style={{ padding: '4px 8px', fontSize: '0.7rem', color: '#ff4444' }}>{t.shift.void}</button>
                         )}
                       </div>
                     </div>
@@ -107,18 +110,18 @@ export function ShiftControl({ offline, onLock, onShiftChange }: ShiftControlPro
             )}
             {error && <p style={{ color: 'var(--accent-error)', marginBottom: '12px' }}>{error}</p>}
             <div style={{ display: 'flex', gap: '10px' }}>
-              <button onClick={() => { setOpen(false); setError(''); }} className="btn-secondary" style={{ flex: 1, padding: '12px' }}>Cancel</button>
+              <button onClick={() => { setOpen(false); setError(''); }} className="btn-secondary" style={{ flex: 1, padding: '12px' }}>{t.shift.cancel}</button>
               {shift ? (
                 <button onClick={close} className="btn-secondary" style={{ flex: 2, padding: '12px', color: 'var(--accent-error)' }}>
-                  <LogOut size={16} /> Generate Z-report & end shift
+                  <LogOut size={16} /> {t.shift.end}
                 </button>
               ) : (
-                <button onClick={start} className="btn-staff" style={{ flex: 2, padding: '12px' }}>Start shift</button>
+                <button onClick={start} className="btn-staff" style={{ flex: 2, padding: '12px' }}>{t.shift.startButton}</button>
               )}
             </div>
             {getLocalMode() === 'MULTI_STATION_BAR' && (
               <button onClick={addCrew} className="btn-secondary" style={{ width: '100%', padding: '10px', marginTop: '10px' }}>
-                Add local crew member
+                {t.shift.addCrew}
               </button>
             )}
           </div>
