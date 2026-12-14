@@ -141,6 +141,29 @@ export async function fetchMenuCatalog(session: MerchantSession) {
   }));
 }
 
+export interface CartLine {
+  menuItemId?: string;
+  name?: string;
+  customName: string;
+  note?: string;
+  price: number;
+  qty: number;
+}
+
+/**
+ * The server prices paid-plan orders from `lines`; `items` and `total` serve free plans and the local register.
+ * The id is created once per order so a retry, or an offline replay, cannot record the sale twice.
+ */
+export function buildOrderPayload<T extends object>(cart: CartLine[], fields: T) {
+  return {
+    ...fields,
+    id: crypto.randomUUID(),
+    total: Number(cart.reduce((sum, item) => sum + item.price * item.qty, 0).toFixed(2)),
+    items: cart.map(item => `${item.customName} x${item.qty}`),
+    lines: cart.map(item => ({ menu_item_id: item.menuItemId, qty: item.qty, ...(item.note ? { note: item.note } : {}) })),
+  };
+}
+
 export function submitOrderToCloud(orderPayload: unknown, token: string) {
   return request('/orders/create', {
     method: 'POST',
