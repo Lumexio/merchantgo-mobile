@@ -29,7 +29,7 @@ describe('order payload', () => {
   });
 
   it('offers a free kitchen note instead of made-up priced extras', () => {
-    const html = renderToString(React.createElement(ModifierModal, { item: { name: 'Burger', price: '$12.50' }, onClose: () => {}, onConfirm: () => {} }));
+    const html = renderToString(React.createElement(ModifierModal, { item: { name: 'Burger', price: 12.5 }, onClose: () => {}, onConfirm: () => {} }));
     expect(html).toContain('Kitchen note');
     expect(html).toContain('12.50');
     expect(html).not.toContain('Truffle');

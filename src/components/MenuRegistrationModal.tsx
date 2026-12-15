@@ -1,4 +1,5 @@
 import { useI18n } from '../i18n';
+import { money } from '../money';
 import { useState } from 'react';
 import { addLocalMenuItem, getLocalCatalog, removeLocalMenuItem } from '../localPos';
 import type { LocalMenuItem } from '../localPos';
@@ -61,7 +62,7 @@ export function MenuRegistrationModal({ onClose, onCatalogChange }: Props) {
             <h3 style={{ marginBottom: '10px' }}>{t.menuReg.catalog}</h3>
             {menuItems.map(item => (
               <div key={item.id} style={{ display: 'flex', justifyContent: 'space-between', gap: '12px', padding: '10px', background: 'rgba(255,255,255,.04)', borderRadius: '8px', marginBottom: '6px' }}>
-                <span>{item.name} · {item.category} · ${item.price.toFixed(2)} {item.type === 'INGREDIENT' && <span style={{color: '#ffb800'}}>{t.menuReg.ingredientTag}</span>}</span>
+                <span>{item.name} · {item.category} · {money(item.price)} {item.type === 'INGREDIENT' && <span style={{color: '#ffb800'}}>{t.menuReg.ingredientTag}</span>}</span>
                 <button onClick={() => updateMenu(removeLocalMenuItem(item.id))} className="btn-secondary">{t.menuReg.remove}</button>
               </div>
             ))}

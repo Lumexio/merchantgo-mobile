@@ -1,4 +1,5 @@
 import { format, useI18n } from '../i18n';
+import { money } from '../money';
 import React, { useEffect, useState } from 'react';
 import { Lock, Search, Plus, Minus, Utensils, Zap } from 'lucide-react';
 import { ModifierModal } from '../components/ModifierModal';
@@ -53,7 +54,7 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
     id: item.id,
     name: item.name,
     cat: item.category,
-    price: `$${item.price.toFixed(2)}`,
+    price: item.price,
     image: '🍽️',
   }));
   const [catalog, setCatalog] = useState(() => session.offline ? displayCatalog(getLocalCatalog()) : []);
@@ -378,7 +379,7 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
                 </div>
 
                 <div style={{ marginTop: '16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--accent-success)', fontFamily: 'Outfit' }}>{it.price}</span>
+                  <span style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--accent-success)', fontFamily: 'Outfit' }}>{money(it.price)}</span>
                   <span style={{ fontSize: '0.8rem', color: 'var(--text-main)', backgroundColor: 'var(--border-glass)', padding: '6px 12px', borderRadius: '8px', fontWeight: 700 }}>
                     {t.order.addCustom}
                   </span>
@@ -410,11 +411,11 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
               <div key={idx} style={{ padding: '16px', backgroundColor: 'rgba(255,255,255,0.03)', border: '1px solid var(--glass-overlay-hover)', borderRadius: '14px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                   <span onClick={() => setEditingCartItemIdx(idx)} style={{ fontWeight: 700, fontSize: '1.05rem', color: 'var(--text-main)', cursor: 'pointer', textDecoration: 'underline' }} title={t.order.editNote}>{item.customName}</span>
-                  <strong style={{ fontFamily: 'Outfit', fontSize: '1.15rem', color: 'var(--accent-success)' }}>${(item.price * item.qty).toFixed(2)}</strong>
+                  <strong style={{ fontFamily: 'Outfit', fontSize: '1.15rem', color: 'var(--accent-success)' }}>{money((item.price * item.qty))}</strong>
                 </div>
 
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{format(t.order.each, { price: `$${item.price.toFixed(2)}` })}</span>
+                  <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{format(t.order.each, { price: money(item.price) })}</span>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '12px', background: 'var(--bg-input)', padding: '4px 8px', borderRadius: '10px', border: '1px solid rgba(255,255,255,0.1)' }}>
                     <button onClick={() => adjustQty(idx, -1)} style={{ background: 'transparent', border: 'none', color: 'var(--text-main)', cursor: 'pointer', padding: '4px' }}>
                       <Minus size={16} />
@@ -438,7 +439,7 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
           <div style={{ padding: '28px', backgroundColor: '#07080c', borderTop: '1px solid var(--border-glass)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '20px' }}>
               <span style={{ color: 'var(--text-muted)', fontSize: '1.05rem' }}>{t.order.orderSum}</span>
-              <span style={{ fontSize: '2.6rem', fontWeight: 800, fontFamily: 'Outfit', color: 'var(--text-main)' }}>${cartTotal.toFixed(2)}</span>
+              <span style={{ fontSize: '2.6rem', fontWeight: 800, fontFamily: 'Outfit', color: 'var(--text-main)' }}>{money(cartTotal)}</span>
             </div>
 
             {mode === 'EXPRESS' ? (
@@ -448,7 +449,7 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
                 className="btn-staff" 
                 style={{ width: '100%', padding: '18px', fontSize: '1.25rem', opacity: cart.length === 0 ? 0.5 : 1, background: '#00cc52', color: '#000' }}
               >
-                {format(t.order.rapidPay, { total: `$${cartTotal.toFixed(2)}` })}
+                {format(t.order.rapidPay, { total: money(cartTotal) })}
               </button>
             ) : (
               <button 
@@ -474,7 +475,7 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
 
       {editingCartItemIdx !== null && (
         <ModifierModal 
-          item={{ name: cart[editingCartItemIdx].name || cart[editingCartItemIdx].customName, note: cart[editingCartItemIdx].note, price: `$${cart[editingCartItemIdx].price.toFixed(2)}` }}
+          item={{ name: cart[editingCartItemIdx].name || cart[editingCartItemIdx].customName, note: cart[editingCartItemIdx].note, price: cart[editingCartItemIdx].price }}
           onClose={() => setEditingCartItemIdx(null)}
           onConfirm={handleUpdateCartItem}
         />
@@ -486,7 +487,7 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
             <span style={{ fontSize: '0.8rem', color: 'var(--accent-success)', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.05em', display: 'block', marginBottom: '8px' }}>
               {t.order.expressTitle}
             </span>
-            <h2 style={{ fontSize: '2.4rem', color: 'var(--text-main)', marginBottom: '6px' }}>{format(t.order.totalDue, { total: `$${cartTotal.toFixed(2)}` })}</h2>
+            <h2 style={{ fontSize: '2.4rem', color: 'var(--text-main)', marginBottom: '6px' }}>{format(t.order.totalDue, { total: money(cartTotal) })}</h2>
             <p style={{ color: 'var(--text-muted)', fontSize: '0.95rem', marginBottom: '28px' }}>
               {t.order.expressBody}
             </p>
@@ -508,7 +509,7 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
                       onClick={() => setCashTendered(amt)}
                       style={{ padding: '14px', borderRadius: '12px', background: cashTendered === amt ? '#00cc52' : 'var(--border-glass)', border: '1px solid var(--border-glass)', color: cashTendered === amt ? '#000' : 'var(--text-main)', fontWeight: 800, fontSize: '1.3rem', fontFamily: 'Outfit', cursor: 'pointer', transition: '0.15s' }}
                     >
-                      ${amt.toFixed(2)}
+                      {money(amt)}
                     </button>
                   ))}
                 </div>
@@ -517,7 +518,7 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
                 <div style={{ padding: '12px', background: 'rgba(0, 255, 102, 0.1)', borderRadius: '12px', border: '1px solid rgba(0, 255, 102, 0.3)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <span style={{ color: 'var(--accent-success)', fontWeight: 700 }}>{t.order.change}</span>
                   <strong style={{ fontSize: '1.6rem', color: 'var(--accent-success)', fontFamily: 'Outfit' }}>
-                    ${Math.max(0, cashTendered - cartTotal).toFixed(2)}
+                    {money(Math.max(0, cashTendered - cartTotal))}
                   </strong>
                 </div>
               )}
@@ -570,7 +571,7 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
                 <div key={order.id} style={{ background: 'var(--bg-input)', padding: '16px', borderRadius: '12px', border: '1px solid var(--border-glass)' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
                     <strong style={{ fontSize: '1.2rem', color: 'var(--text-main)' }}>{order.table || t.order.expressOrder}</strong>
-                    <span style={{ color: 'var(--accent-success)', fontSize: '1.1rem', fontWeight: 800, fontFamily: 'Outfit' }}>${(order.total || 0).toFixed(2)}</span>
+                    <span style={{ color: 'var(--accent-success)', fontSize: '1.1rem', fontWeight: 800, fontFamily: 'Outfit' }}>{money((order.total || 0))}</span>
                   </div>
                   <div style={{ color: 'var(--text-muted)', fontSize: '0.85rem', marginBottom: '12px' }}>
                     {format(t.order.orderStatus, { status: order.status, ticket: order.id.slice(0, 8) })}
