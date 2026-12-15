@@ -1,4 +1,5 @@
 import { LanguageSelect, format, useI18n } from './i18n';
+import { setCurrency } from './money';
 import { useEffect, useState } from 'react';
 import { PinKeypad } from './components/PinKeypad';
 import { OrderBuilderScreen } from './screens/OrderBuilderScreen';
@@ -22,6 +23,8 @@ export default function App() {
   const [authError, setAuthError] = useState('');
 
   const [session, setSession] = useState<MerchantSession | null>(null);
+  // Every money() call below uses the signed-in restaurant's currency (or the offline register's).
+  setCurrency(session?.settings?.currency);
 
   const handleLockStation = () => {
     setSession(null);

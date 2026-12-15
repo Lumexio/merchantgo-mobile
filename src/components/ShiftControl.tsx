@@ -1,4 +1,5 @@
 import { format, useI18n } from '../i18n';
+import { money } from '../money';
 import { useState } from 'react';
 import { Clock3, LogOut, UserCheck } from 'lucide-react';
 import { addLocalStaff, closeLocalShift, getLocalMode, getLocalShift, startLocalShift, getLocalShiftStats, listSettledLocalOrders, refundLocalOrder } from '../localPos';
@@ -35,7 +36,7 @@ export function ShiftControl({ offline, onLock, onShiftChange }: ShiftControlPro
   const close = () => {
     try {
       const report = closeLocalShift();
-      alert(format(t.shift.zSummary, { id: report.id, count: report.orderCount, gross: `$${report.grossRevenue.toFixed(2)}` }));
+      alert(format(t.shift.zSummary, { id: report.id, count: report.orderCount, gross: money(report.grossRevenue) }));
       setShift(null);
       onShiftChange(null);
       setOpen(false);
@@ -88,7 +89,7 @@ export function ShiftControl({ offline, onLock, onShiftChange }: ShiftControlPro
               <div style={{ marginBottom: '20px', background: 'var(--bg-input)', padding: '16px', borderRadius: '8px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '12px' }}>
                   <span>{t.shift.totalSales}</span>
-                  <span style={{ color: 'var(--accent-success)', fontWeight: 'bold' }}>${getLocalShiftStats().totalSales.toFixed(2)}</span>
+                  <span style={{ color: 'var(--accent-success)', fontWeight: 'bold' }}>{money(getLocalShiftStats().totalSales)}</span>
                 </div>
                 <div style={{ maxHeight: '180px', overflowY: 'auto' }}>
                   {listSettledLocalOrders().reverse().map(order => (
@@ -98,7 +99,7 @@ export function ShiftControl({ offline, onLock, onShiftChange }: ShiftControlPro
                         <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{order.paymentMethod}</div>
                       </div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <span style={{ textDecoration: order.status === 'REFUNDED' ? 'line-through' : 'none' }}>${order.total.toFixed(2)}</span>
+                        <span style={{ textDecoration: order.status === 'REFUNDED' ? 'line-through' : 'none' }}>{money(order.total)}</span>
                         {order.status !== 'REFUNDED' && (
                           <button onClick={() => { if(window.confirm(t.shift.voidConfirm)) { refundLocalOrder(order.id); setOpen(false); setTimeout(() => setOpen(true), 10); } }} className="btn-secondary" style={{ padding: '4px 8px', fontSize: '0.7rem', color: '#ff4444' }}>{t.shift.void}</button>
                         )}

@@ -1,4 +1,5 @@
 import { useI18n } from '../i18n';
+import { money } from '../money';
 import React, { useState } from 'react';
 import { X } from 'lucide-react';
 
@@ -12,7 +13,7 @@ export const ModifierModal: React.FC<ModifierModalProps> = ({ item, onClose, onC
   const { t } = useI18n();
   // Notes are free: the menu has no priced extras yet, and paid plans price orders from the menu on the server.
   const [note, setNote] = useState<string>(item.note || '');
-  const price = parseFloat(String(item.price).replace('$', '')) || 0;
+  const price = Number(item.price) || 0;
 
   const handleAdd = () => {
     const trimmed = note.trim().slice(0, 80);
@@ -48,7 +49,7 @@ export const ModifierModal: React.FC<ModifierModalProps> = ({ item, onClose, onC
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: '20px', borderTop: '1px solid var(--border-glass)' }}>
           <div>
             <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)', display: 'block' }}>{t.note.price}</span>
-            <strong style={{ fontSize: '2.2rem', fontFamily: 'Outfit', color: 'var(--text-main)' }}>${price.toFixed(2)}</strong>
+            <strong style={{ fontSize: '2.2rem', fontFamily: 'Outfit', color: 'var(--text-main)' }}>{money(price)}</strong>
           </div>
           
           <button onClick={handleAdd} className="btn-staff" style={{ padding: '16px 36px', fontSize: '1.15rem' }}>

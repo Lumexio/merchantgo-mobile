@@ -7,6 +7,7 @@ export interface MerchantSession {
   role: string;
   plan: string;
   mode: 'SOLO_FOOD_TRUCK' | 'MULTI_STATION_BAR';
+  settings?: { currency?: string; tax_rate?: number; prices_include_tax?: boolean; business_name?: string; business_type?: string; setup_completed?: boolean };
   entitlements: {
     features: string[];
     limits: { menuItems: number; staff: number; branches: number };
@@ -136,7 +137,7 @@ export async function fetchMenuCatalog(session: MerchantSession) {
     id: item.id || item.$id,
     name: item.name,
     cat: item.category || 'General',
-    price: `$${Number(item.price || 0).toFixed(2)}`,
+    price: Number(item.price || 0),
     image: '🍽️',
   }));
 }
