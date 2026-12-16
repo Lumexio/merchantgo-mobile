@@ -102,6 +102,7 @@ const en = {
   },
   note: { title: 'Kitchen note', label: 'Kitchen note (allergies, no onions…)', price: 'Item price:', save: 'Save →', close: 'Close' },
   order: {
+    tablesNotSet: 'No tables yet. Add them in the web app under Settings.',
     tip: "Tip",
     tax: "Tax:",
     unsynced: 'You have unsynced offline orders! Please go online before closing.',

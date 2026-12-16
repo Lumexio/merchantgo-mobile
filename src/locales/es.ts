@@ -104,6 +104,7 @@ const es: Strings = {
   },
   note: { title: 'Nota para cocina', label: 'Nota para cocina (alergias, sin cebolla…)', price: 'Precio:', save: 'Guardar →', close: 'Cerrar' },
   order: {
+    tablesNotSet: 'Aún no hay mesas. Agrégalas en la app web, en Configuración.',
     tip: "Propina",
     tax: "Impuestos:",
     unsynced: 'Tienes pedidos sin sincronizar. Conéctate a internet antes de cerrar.',

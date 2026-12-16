@@ -7,7 +7,7 @@ export interface MerchantSession {
   role: string;
   plan: string;
   mode: 'SOLO_FOOD_TRUCK' | 'MULTI_STATION_BAR';
-  settings?: { currency?: string; tax_rate?: number; prices_include_tax?: boolean; business_name?: string; business_type?: string; setup_completed?: boolean };
+  settings?: { currency?: string; tax_rate?: number; prices_include_tax?: boolean; business_name?: string; business_type?: string; setup_completed?: boolean; tables?: { name: string; area?: string }[] };
   entitlements: {
     features: string[];
     limits: { menuItems: number; staff: number; branches: number };
