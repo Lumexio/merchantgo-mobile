@@ -174,6 +174,7 @@ const fr: Strings = {
       dining: 'Salle principale n°15',
     },
   },
+  split: { action: 'Partager le paiement', title: 'Partager le paiement', part: 'Partie', method: 'Moyen de paiement', cash: 'Espèces', card: 'Carte', amount: 'Montant', tip: 'Pourboire', remove: 'Retirer la partie', addPart: 'Ajouter une partie', evenly: 'Partager à parts égales', left: 'Reste à payer', pay: 'Enregistrer les paiements', cancel: 'Annuler' },
   receipt: { discount: 'Remise', tip: 'Pourboire', totalPaid: 'Total payé', title: 'Reçu', order: 'Commande', subtotal: 'Sous-total', tax: 'Taxe', total: 'Total', taxIncluded: 'Taxe incluse', paidBy: 'Payé par', cash: 'Espèces', card: 'Carte', thanks: 'Merci !', print: 'Imprimer ou enregistrer en PDF', close: 'Client suivant' },
   setup: {
     title: "Configurez votre caisse",
