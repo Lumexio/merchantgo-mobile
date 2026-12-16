@@ -176,6 +176,7 @@ const ja: Strings = {
     },
   },
   split: { action: '分割払い', title: '分割払い', part: '支払い', method: '支払方法', cash: '現金', card: 'カード', amount: '金額', tip: 'チップ', remove: '支払いを削除', addPart: '支払いを追加', evenly: '均等に分割', left: '残り', pay: '支払いを記録', cancel: 'キャンセル' },
+  options: { required: '必須', optional: '任意' },
   receipt: { discount: '割引', tip: 'チップ', totalPaid: 'お支払い合計', title: 'レシート', order: '注文', subtotal: '小計', tax: '税', total: '合計', taxIncluded: '内税', paidBy: '支払方法', cash: '現金', card: 'カード', thanks: 'ありがとうございました！', print: '印刷またはPDF保存', close: '次のお客様' },
   setup: {
     title: "レジの設定",

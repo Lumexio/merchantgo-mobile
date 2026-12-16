@@ -96,6 +96,7 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
         note: modifiedItem.note,
         customName: modifiedItem.customName,
         price: modifiedItem.calculatedPrice,
+        options: modifiedItem.options,
         qty: 1
       }]);
     }
@@ -526,7 +527,13 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
 
       {editingCartItemIdx !== null && (
         <ModifierModal 
-          item={{ name: cart[editingCartItemIdx].name || cart[editingCartItemIdx].customName, note: cart[editingCartItemIdx].note, price: cart[editingCartItemIdx].price }}
+          item={{
+            name: cart[editingCartItemIdx].name || cart[editingCartItemIdx].customName,
+            note: cart[editingCartItemIdx].note,
+            // Editing a line changes its note only; its add-ons stay as picked.
+            chosen: cart[editingCartItemIdx].options,
+            price: cart[editingCartItemIdx].price - (cart[editingCartItemIdx].options ?? []).reduce((sum: number, option: { price: number }) => sum + option.price, 0),
+          }}
           onClose={() => setEditingCartItemIdx(null)}
           onConfirm={handleUpdateCartItem}
         />
