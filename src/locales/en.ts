@@ -102,6 +102,7 @@ const en = {
   },
   note: { title: 'Kitchen note', label: 'Kitchen note (allergies, no onions…)', price: 'Item price:', save: 'Save →', close: 'Close' },
   order: {
+    tip: "Tip",
     tax: "Tax:",
     unsynced: 'You have unsynced offline orders! Please go online before closing.',
     catalogDrive: 'Catalog loaded from your Google Drive.',
@@ -171,7 +172,7 @@ const en = {
       dining: 'General Dining #15',
     },
   },
-  receipt: { title: 'Receipt', order: 'Order', subtotal: 'Subtotal', tax: 'Tax', total: 'Total', taxIncluded: 'Includes tax', paidBy: 'Paid by', cash: 'Cash', card: 'Card', thanks: 'Thank you!', print: 'Print or save PDF', close: 'Next customer' },
+  receipt: { discount: 'Discount', tip: 'Tip', totalPaid: 'Total paid', title: 'Receipt', order: 'Order', subtotal: 'Subtotal', tax: 'Tax', total: 'Total', taxIncluded: 'Includes tax', paidBy: 'Paid by', cash: 'Cash', card: 'Card', thanks: 'Thank you!', print: 'Print or save PDF', close: 'Next customer' },
   setup: {
     title: "Set up your register",
     intro: "Pick your currency and add a few items to start selling. You can change the menu any time.",

@@ -104,6 +104,7 @@ const fr: Strings = {
   },
   note: { title: 'Note pour la cuisine', label: 'Note pour la cuisine (allergies, sans oignon…)', price: 'Prix :', save: 'Enregistrer →', close: 'Fermer' },
   order: {
+    tip: "Pourboire",
     tax: "Taxes :",
     unsynced: 'Des commandes hors ligne ne sont pas synchronisées. Connectez-vous à Internet avant de fermer.',
     catalogDrive: 'Catalogue chargé depuis votre Google Drive.',
@@ -173,7 +174,7 @@ const fr: Strings = {
       dining: 'Salle principale n°15',
     },
   },
-  receipt: { title: 'Reçu', order: 'Commande', subtotal: 'Sous-total', tax: 'Taxe', total: 'Total', taxIncluded: 'Taxe incluse', paidBy: 'Payé par', cash: 'Espèces', card: 'Carte', thanks: 'Merci !', print: 'Imprimer ou enregistrer en PDF', close: 'Client suivant' },
+  receipt: { discount: 'Remise', tip: 'Pourboire', totalPaid: 'Total payé', title: 'Reçu', order: 'Commande', subtotal: 'Sous-total', tax: 'Taxe', total: 'Total', taxIncluded: 'Taxe incluse', paidBy: 'Payé par', cash: 'Espèces', card: 'Carte', thanks: 'Merci !', print: 'Imprimer ou enregistrer en PDF', close: 'Client suivant' },
   setup: {
     title: "Configurez votre caisse",
     intro: "Choisissez votre devise et ajoutez quelques articles pour commencer à vendre. Vous pourrez modifier le menu à tout moment.",

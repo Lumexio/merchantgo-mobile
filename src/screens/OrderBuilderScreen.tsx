@@ -51,6 +51,7 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
   const [submitting, setSubmitting] = useState(false);
   const [showExpressPayModal, setShowExpressPayModal] = useState(false);
   const [cashTendered, setCashTendered] = useState<number | null>(null);
+  const [tip, setTip] = useState('');
   const [showAdminSettings, setShowAdminSettings] = useState(false);
   const [showMenuRegistration, setShowMenuRegistration] = useState(false);
   const [showMyOrders, setShowMyOrders] = useState(false);
@@ -113,6 +114,9 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
   };
 
   const { tax, total: cartTotal } = withTax(cart.reduce((sum, item) => sum + (item.price * item.qty), 0), session.settings);
+  // Tips are recorded by the server apart from sales, so only cloud registers take them.
+  const tipAmount = session.offline ? 0 : Math.max(0, Math.round((Number(tip) || 0) * 100) / 100);
+  const due = cartTotal + tipAmount;
 
   useEffect(() => {
     if (!session.token || session.offline) return;
@@ -209,9 +213,9 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
       if (paymentMethod === 'CARD') {
         const provider = localStorage.getItem('terminal_provider');
         if (provider === 'MERCADOPAGO') {
-          window.location.href = `intent://pay?amount=${cartTotal}#Intent;scheme=mercadopago;package=com.mercadopago.wallet;end;`;
+          window.location.href = `intent://pay?amount=${due}#Intent;scheme=mercadopago;package=com.mercadopago.wallet;end;`;
         } else if (provider === 'CLIP') {
-          window.location.href = `clip://pay?amount=${cartTotal}&reference=MerchantGo`;
+          window.location.href = `clip://pay?amount=${due}&reference=MerchantGo`;
         }
         
         // ponytail: The Human Webhook pattern. Instead of building complex infrastructure, we pause execution
@@ -225,9 +229,9 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
         }
       }
 
-      const payload = buildOrderPayload(cart, { paymentMethod, table: selectedTable });
+      const payload = buildOrderPayload(cart, { paymentMethod, table: selectedTable, ...(tipAmount ? { tip: tipAmount } : {}) });
       // Queued or offline sales show the register's own total; the server prices queued ones on sync.
-      let settled: ReceiptOrder = { id: payload.id, items: payload.items, total: cartTotal, tax, payment_method: paymentMethod, settled_at: new Date().toISOString() };
+      let settled: ReceiptOrder = { id: payload.id, items: payload.items, total: cartTotal, tax, tip: tipAmount, payment_method: paymentMethod, settled_at: new Date().toISOString() };
       if (!session.offline) {
         try { settled = (await settleExpressOrder(payload, session.token || ''))?.order || settled; } catch (e: any) { if (e.message.includes('fetch') || e.message.includes('Network')) enqueueOfflineOperation({ kind: 'settle_order', payload, created_at: new Date().toISOString() }); else throw e; }
       } else {
@@ -239,6 +243,7 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
       setCashTendered(null);
       setReceipt(settled);
       setCart([]);
+      setTip('');
     } catch (error) {
       setSubmitting(false);
       alert(error instanceof Error ? error.message : t.order.settleFailed);
@@ -504,23 +509,34 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
             <span style={{ fontSize: '0.8rem', color: 'var(--accent-success)', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.05em', display: 'block', marginBottom: '8px' }}>
               {t.order.expressTitle}
             </span>
-            <h2 style={{ fontSize: '2.4rem', color: 'var(--text-main)', marginBottom: '6px' }}>{format(t.order.totalDue, { total: money(cartTotal) })}</h2>
+            <h2 style={{ fontSize: '2.4rem', color: 'var(--text-main)', marginBottom: '6px' }}>{format(t.order.totalDue, { total: money(due) })}</h2>
             <p style={{ color: 'var(--text-muted)', fontSize: '0.95rem', marginBottom: '28px' }}>
               {t.order.expressBody}
             </p>
+
+            {!session.offline && (
+              <div style={{ display: 'flex', gap: '8px', alignItems: 'center', marginBottom: '20px', textAlign: 'left' }}>
+                <label style={{ display: 'flex', gap: '8px', alignItems: 'center', flex: 1, color: 'var(--text-main)' }}>{t.order.tip}
+                  <input type="number" inputMode="decimal" min="0" step="any" value={tip} onChange={e => setTip(e.target.value)} style={{ flex: 1, minWidth: 0, minHeight: '48px', padding: '10px', borderRadius: '10px', border: '1px solid var(--border-glass)', background: 'var(--bg-input)', color: 'var(--text-main)' }} />
+                </label>
+                {[10, 15, 20].map(percent => (
+                  <button key={percent} type="button" onClick={() => setTip((Math.round(cartTotal * percent) / 100).toFixed(2))} className="btn-secondary" style={{ minHeight: '48px', padding: '10px 12px' }}>{percent}%</button>
+                ))}
+              </div>
+            )}
 
             <div style={{ background: 'rgba(0,0,0,0.5)', padding: '20px', borderRadius: '16px', marginBottom: '24px', border: '1px solid var(--glass-overlay-hover)', textAlign: 'left' }}>
               <span style={{ fontSize: '0.85rem', color: '#ccc', fontWeight: 700, display: 'block', marginBottom: '14px' }}>{t.order.cashCalc}</span>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '12px', marginBottom: '16px' }}>
                   {Array.from(new Set([
-                    cartTotal, 
-                    Math.ceil(cartTotal), 
-                    Math.ceil(cartTotal / 5) * 5, 
-                    Math.ceil(cartTotal / 10) * 10,
-                    Math.ceil(cartTotal / 20) * 20,
-                    50, 
+                    due,
+                    Math.ceil(due),
+                    Math.ceil(due / 5) * 5,
+                    Math.ceil(due / 10) * 10,
+                    Math.ceil(due / 20) * 20,
+                    50,
                     100
-                  ])).filter(x => x >= cartTotal).slice(0, 3).map((amt) => (
+                  ])).filter(x => x >= due).slice(0, 3).map((amt) => (
                     <button 
                       key={amt}
                       onClick={() => setCashTendered(amt)}
@@ -535,7 +551,7 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
                 <div style={{ padding: '12px', background: 'rgba(0, 255, 102, 0.1)', borderRadius: '12px', border: '1px solid rgba(0, 255, 102, 0.3)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <span style={{ color: 'var(--accent-success)', fontWeight: 700 }}>{t.order.change}</span>
                   <strong style={{ fontSize: '1.6rem', color: 'var(--accent-success)', fontFamily: 'Outfit' }}>
-                    {money(Math.max(0, cashTendered - cartTotal))}
+                    {money(Math.max(0, cashTendered - due))}
                   </strong>
                 </div>
               )}

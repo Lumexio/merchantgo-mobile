@@ -104,6 +104,7 @@ const es: Strings = {
   },
   note: { title: 'Nota para cocina', label: 'Nota para cocina (alergias, sin cebolla…)', price: 'Precio:', save: 'Guardar →', close: 'Cerrar' },
   order: {
+    tip: "Propina",
     tax: "Impuestos:",
     unsynced: 'Tienes pedidos sin sincronizar. Conéctate a internet antes de cerrar.',
     catalogDrive: 'Catálogo cargado desde tu Google Drive.',
@@ -173,7 +174,7 @@ const es: Strings = {
       dining: 'Salón general #15',
     },
   },
-  receipt: { title: 'Recibo', order: 'Orden', subtotal: 'Subtotal', tax: 'Impuesto', total: 'Total', taxIncluded: 'Incluye impuesto', paidBy: 'Pagado con', cash: 'Efectivo', card: 'Tarjeta', thanks: '¡Gracias!', print: 'Imprimir o guardar PDF', close: 'Siguiente cliente' },
+  receipt: { discount: 'Descuento', tip: 'Propina', totalPaid: 'Total pagado', title: 'Recibo', order: 'Orden', subtotal: 'Subtotal', tax: 'Impuesto', total: 'Total', taxIncluded: 'Incluye impuesto', paidBy: 'Pagado con', cash: 'Efectivo', card: 'Tarjeta', thanks: '¡Gracias!', print: 'Imprimir o guardar PDF', close: 'Siguiente cliente' },
   setup: {
     title: "Configura tu caja",
     intro: "Elige tu moneda y agrega algunos productos para empezar a vender. Puedes cambiar el menú cuando quieras.",
