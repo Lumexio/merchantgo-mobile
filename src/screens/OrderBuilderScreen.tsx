@@ -3,7 +3,7 @@ import { money, withTax } from '../money';
 import React, { useEffect, useState } from 'react';
 import { Lock, Search, Plus, Minus, Utensils, Zap } from 'lucide-react';
 import { ModifierModal } from '../components/ModifierModal';
-import { buildOrderPayload, fetchMenuCatalog, flushOfflineQueue, settleExpressOrder, submitOrderToCloud, fetchActiveOrders, enqueueOfflineOperation } from '../api/cloudClient';
+import { addToOpenOrder, buildOrderPayload, fetchMenuCatalog, flushOfflineQueue, settleExpressOrder, submitOrderToCloud, fetchActiveOrders, enqueueOfflineOperation } from '../api/cloudClient';
 import type { MerchantSession } from '../api/cloudClient';
 import { ShiftControl } from '../components/ShiftControl';
 import { AdminSettings } from '../components/AdminSettings';
@@ -199,8 +199,16 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
     setSubmitting(true);
     try {
       const payload = buildOrderPayload(cart, { table: selectedTable });
+      let confirmation = format(t.order.orderConfirmed, { table: selectedTable });
       if (!session.offline) {
-        try { await submitOrderToCloud(payload, session.token || ''); } catch (e: any) { if (e.message.includes('fetch') || e.message.includes('Network')) enqueueOfflineOperation({ kind: 'create_order', payload, created_at: new Date().toISOString() }); else throw e; }
+        // A table with an open order gets this round added to it; if the list cannot load, a new order is sent (or queued).
+        const open = (await fetchActiveOrders(session.token || '').catch(() => [])).find((order: any) => order.table === selectedTable);
+        if (open) {
+          await addToOpenOrder(open, payload, session.token || '');
+          confirmation = format(t.order.addedToOpen, { table: selectedTable });
+        } else {
+          try { await submitOrderToCloud(payload, session.token || ''); } catch (e: any) { if (e.message.includes('fetch') || e.message.includes('Network')) enqueueOfflineOperation({ kind: 'create_order', payload, created_at: new Date().toISOString() }); else throw e; }
+        }
       } else {
         if (!getLocalShift()) throw new Error(t.order.startShiftOrders);
         // ponytail: No CRDT conflict resolution. Last write wins. Waitstaff can talk to each other to resolve table conflicts.
@@ -208,7 +216,7 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
       }
       setSubmitting(false);
       setCart([]); // Clear cart upon successful table send
-      alert(format(t.order.orderConfirmed, { table: selectedTable }));
+      alert(confirmation);
       onLock();
     } catch (error) {
       setSubmitting(false);
