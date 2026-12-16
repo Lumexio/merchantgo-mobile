@@ -176,6 +176,7 @@ const es: Strings = {
     },
   },
   split: { action: 'Dividir pago', title: 'Dividir pago', part: 'Parte', method: 'Método de pago', cash: 'Efectivo', card: 'Tarjeta', amount: 'Monto', tip: 'Propina', remove: 'Quitar parte', addPart: 'Agregar parte', evenly: 'Dividir en partes iguales', left: 'Falta por pagar', pay: 'Registrar pagos', cancel: 'Cancelar' },
+  options: { required: 'obligatorio', optional: 'opcional' },
   receipt: { discount: 'Descuento', tip: 'Propina', totalPaid: 'Total pagado', title: 'Recibo', order: 'Orden', subtotal: 'Subtotal', tax: 'Impuesto', total: 'Total', taxIncluded: 'Incluye impuesto', paidBy: 'Pagado con', cash: 'Efectivo', card: 'Tarjeta', thanks: '¡Gracias!', print: 'Imprimir o guardar PDF', close: 'Siguiente cliente' },
   setup: {
     title: "Configura tu caja",

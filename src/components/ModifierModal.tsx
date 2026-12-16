@@ -2,6 +2,7 @@ import { useI18n } from '../i18n';
 import { money } from '../money';
 import React, { useState } from 'react';
 import { X } from 'lucide-react';
+import type { ChosenOption, OptionGroup } from '../api/cloudClient';
 
 interface ModifierModalProps {
   item: any;
@@ -11,16 +12,32 @@ interface ModifierModalProps {
 
 export const ModifierModal: React.FC<ModifierModalProps> = ({ item, onClose, onConfirm }) => {
   const { t } = useI18n();
-  // Notes are free: the menu has no priced extras yet, and paid plans price orders from the menu on the server.
+  // Notes are free; add-ons are priced from the menu, and paid plans have the server price them again.
   const [note, setNote] = useState<string>(item.note || '');
-  const price = Number(item.price) || 0;
+  const groups: OptionGroup[] = item.optionGroups ?? [];
+  const [picked, setPicked] = useState<ChosenOption[]>(item.chosen ?? []);
+  const isPicked = (group: OptionGroup, name: string) => picked.some(choice => choice.group === group.name && choice.option === name);
+  const missing = groups.some(group => group.required && !picked.some(choice => choice.group === group.name));
+  const price = (Number(item.price) || 0) + picked.reduce((sum, choice) => sum + choice.price, 0);
+
+  const toggle = (group: OptionGroup, option: { name: string; price: number }) => setPicked(current => {
+    if (isPicked(group, option.name)) return current.filter(choice => !(choice.group === group.name && choice.option === option.name));
+    const choice = { group: group.name, option: option.name, price: Number(option.price) || 0 };
+    return group.multiple ? [...current, choice] : [...current.filter(entry => entry.group !== group.name), choice];
+  });
 
   const handleAdd = () => {
     const trimmed = note.trim().slice(0, 80);
+    // Menu order, so the same picks always make the same cart line.
+    const options = groups.length
+      ? groups.flatMap(group => picked.filter(choice => choice.group === group.name))
+      : picked;
+    const extras = [...options.map(choice => choice.option), ...(trimmed ? [trimmed] : [])];
     onConfirm({
       ...item,
       note: trimmed || undefined,
-      customName: trimmed ? `${item.name} (${trimmed})` : item.name,
+      options: options.length ? options : undefined,
+      customName: extras.length ? `${item.name} (${extras.join(', ')})` : item.name,
       calculatedPrice: price,
     });
   };
@@ -37,6 +54,21 @@ export const ModifierModal: React.FC<ModifierModalProps> = ({ item, onClose, onC
         </span>
         <h2 style={{ fontSize: '2.2rem', marginBottom: '10px', color: 'var(--text-main)' }}>{item.name}</h2>
 
+        {groups.map(group => (
+          <fieldset key={group.name} style={{ border: 'none', padding: 0, margin: '0 0 16px', display: 'grid', gap: '4px' }}>
+            <legend style={{ fontWeight: 800, color: 'var(--text-main)', marginBottom: '6px' }}>
+              {group.name} <span style={{ fontWeight: 400, color: 'var(--text-muted)' }}>({group.required ? t.options.required : t.options.optional})</span>
+            </legend>
+            {group.options.map(option => (
+              <label key={option.name} style={{ display: 'flex', alignItems: 'center', gap: '12px', minHeight: '48px', color: 'var(--text-main)', cursor: 'pointer' }}>
+                <input type={group.multiple ? 'checkbox' : 'radio'} name={group.name} checked={isPicked(group, option.name)} onChange={() => toggle(group, option)} style={{ width: '22px', height: '22px' }} />
+                <span style={{ flex: 1 }}>{option.name}</span>
+                {Number(option.price) > 0 && <span style={{ color: 'var(--text-muted)' }}>+{money(Number(option.price))}</span>}
+              </label>
+            ))}
+          </fieldset>
+        ))}
+
         <label style={{ fontSize: '0.85rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700, display: 'block', marginBottom: '14px' }}>
           {t.note.label}
           <input
@@ -52,7 +84,7 @@ export const ModifierModal: React.FC<ModifierModalProps> = ({ item, onClose, onC
             <strong style={{ fontSize: '2.2rem', fontFamily: 'Outfit', color: 'var(--text-main)' }}>{money(price)}</strong>
           </div>
           
-          <button onClick={handleAdd} className="btn-staff" style={{ padding: '16px 36px', fontSize: '1.15rem' }}>
+          <button onClick={handleAdd} disabled={missing} className="btn-staff" style={{ padding: '16px 36px', fontSize: '1.15rem', opacity: missing ? 0.5 : 1 }}>
             {t.note.save}
           </button>
         </div>

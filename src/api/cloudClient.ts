@@ -139,7 +139,22 @@ export async function fetchMenuCatalog(session: MerchantSession) {
     cat: item.category || 'General',
     price: Number(item.price || 0),
     image: '🍽️',
+    optionGroups: item.option_groups as OptionGroup[] | undefined,
   }));
+}
+
+/** Priced add-ons on a menu item; the server prices the picked ones from the menu. */
+export interface OptionGroup {
+  name: string;
+  required: boolean;
+  multiple: boolean;
+  options: { name: string; price: number }[];
+}
+
+export interface ChosenOption {
+  group: string;
+  option: string;
+  price: number;
 }
 
 export interface CartLine {
@@ -147,6 +162,7 @@ export interface CartLine {
   name?: string;
   customName: string;
   note?: string;
+  options?: ChosenOption[];
   price: number;
   qty: number;
 }
@@ -161,7 +177,12 @@ export function buildOrderPayload<T extends object>(cart: CartLine[], fields: T)
     id: crypto.randomUUID(),
     total: Number(cart.reduce((sum, item) => sum + item.price * item.qty, 0).toFixed(2)),
     items: cart.map(item => `${item.customName} x${item.qty}`),
-    lines: cart.map(item => ({ menu_item_id: item.menuItemId, qty: item.qty, ...(item.note ? { note: item.note } : {}) })),
+    lines: cart.map(item => ({
+      menu_item_id: item.menuItemId,
+      qty: item.qty,
+      ...(item.note ? { note: item.note } : {}),
+      ...(item.options?.length ? { options: item.options.map(({ group, option }) => ({ group, option })) } : {}),
+    })),
   };
 }
 
