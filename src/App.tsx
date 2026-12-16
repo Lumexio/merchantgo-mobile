@@ -94,7 +94,7 @@ export default function App() {
                 {t.start.sharedPin}
               </button>
               <div style={{ height: '1px', background: 'rgba(255,255,255,0.1)', margin: '8px 0' }} />
-              <button style={{ padding: '14px', borderRadius: '8px', border: 'none', background: 'var(--primary-pos, var(--primary))', color: 'var(--text-main)', fontWeight: 600, cursor: 'pointer' }} onClick={() => setIsSettingUpOffline(true)}>
+              <button style={{ padding: '14px', borderRadius: '8px', border: 'none', background: 'var(--primary-pos, var(--primary))', color: '#000', fontWeight: 600, cursor: 'pointer' }} onClick={() => setIsSettingUpOffline(true)}>
                 {t.start.continueOffline}
               </button>
             </div>

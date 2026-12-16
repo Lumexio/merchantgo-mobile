@@ -40,6 +40,10 @@ describe('tips at payment', () => {
     await act(async () => { button(view, 'Pay & Settle').click(); });
     await act(async () => { button(view, '15%').click(); });
     expect(view.textContent).toContain(money(23));
+    // UI review 05: the card button measured 4.24:1 (white on #635bff); it must reach 4.5:1.
+    const card = button(view, 'Manual Card');
+    expect(card.style.background).toMatch(/4f46e5|79, 70, 229/i);
+    expect(['#fff', 'rgb(255, 255, 255)', '#ffffff']).toContain(card.style.color);
     await act(async () => { button(view, 'Manual Card').click(); });
 
     const settle = fetchMock.mock.calls.find(([url]) => String(url).endsWith('/orders/settle'))!;

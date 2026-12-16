@@ -33,6 +33,9 @@ describe('restaurant tables', () => {
     expect([...picker.querySelectorAll('optgroup')].map(group => group.label)).toEqual(['Patio', 'Bar']);
     expect([...picker.options].map(option => option.value)).toEqual(['T1', 'T2', 'Bar 1']);
     expect(view.textContent).not.toContain('VIP Lounge');
+    // UI review 05: the active "Table Service" toggle had light text on green (2.48:1); dark text reaches 7.65:1.
+    const toggle = [...view.querySelectorAll('button')].find(b => b.textContent?.includes('Table'))!;
+    expect(['#000', 'rgb(0, 0, 0)', '#000000']).toContain(toggle.style.color);
   });
 
   it('starts in express mode and points to the web app when no tables are set', async () => {
