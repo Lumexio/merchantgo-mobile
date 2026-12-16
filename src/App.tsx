@@ -9,7 +9,6 @@ import { loginMerchantGoAccount } from './api/cloudClient';
 import { createLocalAdmin, hasLocalRegister } from './localPos';
 import type { LocalMode } from './localPos';
 import packageJson from '../package.json';
-import { OnboardingConfigModal } from './components/OnboardingConfigModal';
 
 export default function App() {
   const { t } = useI18n();
@@ -129,10 +128,7 @@ export default function App() {
       {!session ? (
         <PinKeypad onAuthenticate={setSession} />
       ) : (
-        <>
-          <OrderBuilderScreen session={session} onLock={handleLockStation} />
-          <OnboardingConfigModal session={session} />
-        </>
+        <OrderBuilderScreen session={session} onLock={handleLockStation} />
       )}
     </div>
   );
