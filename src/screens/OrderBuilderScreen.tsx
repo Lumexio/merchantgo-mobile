@@ -1,5 +1,5 @@
 import { format, useI18n } from '../i18n';
-import { money } from '../money';
+import { money, withTax } from '../money';
 import React, { useEffect, useState } from 'react';
 import { Lock, Search, Plus, Minus, Utensils, Zap } from 'lucide-react';
 import { ModifierModal } from '../components/ModifierModal';
@@ -109,7 +109,7 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
     setCart(updated);
   };
 
-  const cartTotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+  const { tax, total: cartTotal } = withTax(cart.reduce((sum, item) => sum + (item.price * item.qty), 0), session.settings);
 
   useEffect(() => {
     if (!session.token || session.offline) return;
@@ -443,6 +443,12 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
           </div>
 
           <div style={{ padding: '28px', backgroundColor: '#07080c', borderTop: '1px solid var(--border-glass)' }}>
+            {tax > 0 && (
+              <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--text-muted)', marginBottom: '8px' }}>
+                <span>{t.order.tax}</span>
+                <span>{money(tax)}</span>
+              </div>
+            )}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '20px' }}>
               <span style={{ color: 'var(--text-muted)', fontSize: '1.05rem' }}>{t.order.orderSum}</span>
               <span style={{ fontSize: '2.6rem', fontWeight: 800, fontFamily: 'Outfit', color: 'var(--text-main)' }}>{money(cartTotal)}</span>

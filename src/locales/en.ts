@@ -102,6 +102,7 @@ const en = {
   },
   note: { title: 'Kitchen note', label: 'Kitchen note (allergies, no onions…)', price: 'Item price:', save: 'Save →', close: 'Close' },
   order: {
+    tax: "Tax:",
     unsynced: 'You have unsynced offline orders! Please go online before closing.',
     catalogDrive: 'Catalog loaded from your Google Drive.',
     catalogServer: 'Catalog loaded from MerchantGo managed storage.',

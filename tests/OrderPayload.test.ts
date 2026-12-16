@@ -2,7 +2,17 @@ import { describe, it, expect } from 'vitest';
 import React from 'react';
 import { renderToString } from 'react-dom/server';
 import { buildOrderPayload } from '../src/api/cloudClient';
+import { withTax } from '../src/money';
 import { ModifierModal } from '../src/components/ModifierModal';
+
+describe('cart tax', () => {
+  it('adds tax on top only when prices exclude it, rounded once in cents like the server', () => {
+    expect(withTax(10, { tax_rate: 16, prices_include_tax: false })).toEqual({ tax: 1.6, total: 11.6 });
+    expect(withTax(10, { tax_rate: 16, prices_include_tax: true })).toEqual({ tax: 0, total: 10 });
+    expect(withTax(9.99, { tax_rate: 8.25, prices_include_tax: false })).toEqual({ tax: 0.82, total: 10.81 });
+    expect(withTax(10)).toEqual({ tax: 0, total: 10 });
+  });
+});
 
 describe('order payload', () => {
   const cart = [

@@ -104,6 +104,7 @@ const fr: Strings = {
   },
   note: { title: 'Note pour la cuisine', label: 'Note pour la cuisine (allergies, sans oignon…)', price: 'Prix :', save: 'Enregistrer →', close: 'Fermer' },
   order: {
+    tax: "Taxes :",
     unsynced: 'Des commandes hors ligne ne sont pas synchronisées. Connectez-vous à Internet avant de fermer.',
     catalogDrive: 'Catalogue chargé depuis votre Google Drive.',
     catalogServer: 'Catalogue chargé depuis le stockage MerchantGo.',
