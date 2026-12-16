@@ -299,7 +299,7 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
               onClick={() => { setMode('TABLE'); setSelectedTable(diningTables[0]); }}
               disabled={!diningTables.length}
               title={diningTables.length ? undefined : t.order.tablesNotSet}
-              style={{ opacity: diningTables.length ? 1 : 0.5, padding: '8px 14px', borderRadius: '10px', border: 'none', background: mode === 'TABLE' ? '#00b368' : 'transparent', color: mode === 'TABLE' ? 'var(--text-main)' : '#ccc', fontWeight: 800, fontSize: '0.85rem', cursor: 'pointer', fontFamily: 'Outfit', display: 'flex', alignItems: 'center', gap: '6px', transition: 'all 0.2s' }}
+              style={{ opacity: diningTables.length ? 1 : 0.5, padding: '8px 14px', borderRadius: '10px', border: 'none', background: mode === 'TABLE' ? '#00b368' : 'transparent', color: mode === 'TABLE' ? '#000' : '#ccc', fontWeight: 800, fontSize: '0.85rem', cursor: 'pointer', fontFamily: 'Outfit', display: 'flex', alignItems: 'center', gap: '6px', transition: 'all 0.2s' }}
             >
               {t.order.tableMode}
             </button>
@@ -610,7 +610,7 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
                 {t.order.confirmCash}
               </button>
               
-              <button onClick={() => handleRapidExpressSettle('CARD')} disabled={submitting} className="btn-staff" style={{ width: '100%', padding: '16px', fontSize: '1.15rem', background: '#635bff', color: 'var(--text-main)' }}>
+              <button onClick={() => handleRapidExpressSettle('CARD')} disabled={submitting} className="btn-staff" style={{ width: '100%', padding: '16px', fontSize: '1.15rem', background: '#4f46e5', color: '#fff' }}>
                 {localStorage.getItem('terminal_provider') && localStorage.getItem('terminal_provider') !== 'NONE' 
                   ? format(t.order.sendTerminal, { provider: localStorage.getItem('terminal_provider') || '' }) 
                   : t.order.manualCard}
