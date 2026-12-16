@@ -7,6 +7,7 @@ export interface MerchantSession {
   role: string;
   plan: string;
   mode: 'SOLO_FOOD_TRUCK' | 'MULTI_STATION_BAR';
+  branch_id?: string;
   settings?: { currency?: string; tax_rate?: number; prices_include_tax?: boolean; business_name?: string; business_type?: string; setup_completed?: boolean; tables?: { name: string; area?: string }[] };
   entitlements: {
     features: string[];
@@ -21,9 +22,13 @@ type OfflineOperation =
   | { kind: 'settle_order'; payload: unknown; created_at: string };
 
 const OFFLINE_QUEUE_KEY = 'merchantgo.mobile.offline.queue';
+// The location an owner or admin picked; the server ignores it for other roles and one-location plans.
+export const BRANCH_KEY = 'merchantgo.branch';
 
 async function request(path: string, options: RequestInit = {}) {
-  const response = await fetch(`${API_URL}${path}`, options);
+  const branch = localStorage.getItem(BRANCH_KEY);
+  const headers = { ...(branch ? { 'X-MerchantGo-Branch': branch } : {}), ...(options.headers as Record<string, string> | undefined) };
+  const response = await fetch(`${API_URL}${path}`, { ...options, headers });
   const json = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(json.message || `HTTP ${response.status}`);
   return json.data ?? json;
@@ -274,6 +279,12 @@ export function addToOpenOrder(order: any, round: ReturnType<typeof buildOrderPa
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
     body: JSON.stringify(body),
   });
+}
+
+// Listed from the account's own location, so a closed location picked earlier cannot block the list.
+export async function fetchBranches(token: string): Promise<{ branch_id?: string; id?: string; $id?: string; name: string; active?: boolean }[]> {
+  const result = await request('/tenant/branches', { headers: { ...authorized(token), 'X-MerchantGo-Branch': '' } });
+  return result?.branches || [];
 }
 
 export async function fetchActiveOrders(token?: string): Promise<any[]> {

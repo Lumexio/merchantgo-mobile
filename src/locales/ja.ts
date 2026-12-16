@@ -104,6 +104,7 @@ const ja: Strings = {
   },
   note: { title: 'キッチンへのメモ', label: 'キッチンへのメモ（アレルギー、玉ねぎ抜きなど）', price: '価格：', save: '保存 →', close: '閉じる' },
   order: {
+    location: '店舗',
     tablesNotSet: 'テーブルがまだありません。Web アプリの設定で追加してください。',
     tip: "チップ",
     tax: "税:",

@@ -22,6 +22,8 @@ export default function App() {
   const [authError, setAuthError] = useState('');
 
   const [session, setSession] = useState<MerchantSession | null>(null);
+  // Bumped when an owner or admin picks another location, so the order screen loads that location's menu.
+  const [branchVersion, setBranchVersion] = useState(0);
   // Every money() call below uses the signed-in restaurant's currency (or the offline register's).
   setCurrency(session?.settings?.currency);
 
@@ -128,7 +130,7 @@ export default function App() {
       {!session ? (
         <PinKeypad onAuthenticate={setSession} />
       ) : (
-        <OrderBuilderScreen session={session} onLock={handleLockStation} />
+        <OrderBuilderScreen key={branchVersion} session={session} onLock={handleLockStation} onBranchChange={() => setBranchVersion(version => version + 1)} />
       )}
     </div>
   );
