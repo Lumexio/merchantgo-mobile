@@ -113,6 +113,7 @@ const fr: Strings = {
     catalogFailed: 'Échec de la synchronisation du catalogue',
     startShiftOrders: 'Démarrez un service avant de créer des commandes',
     orderConfirmed: 'Commande confirmée pour {table}. Le poste partagé va se verrouiller.',
+    addedToOpen: 'Ajouté à la commande ouverte de {table}. Le poste partagé va se verrouiller.',
     orderFailed: "Échec de l'envoi de la commande",
     terminalConfirm: "L'écran du terminal est-il passé au vert avec APPROUVÉ ? Appuyez sur OK pour confirmer le paiement, ou sur Annuler s'il a échoué.",
     startShiftSettle: "Démarrez un service avant d'encaisser des commandes",

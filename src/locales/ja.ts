@@ -113,6 +113,7 @@ const ja: Strings = {
     catalogFailed: 'カタログを同期できませんでした',
     startShiftOrders: '注文を作成する前にシフトを開始してください',
     orderConfirmed: '{table}の注文を確定しました。共有ステーションをロックします。',
+    addedToOpen: '{table}の注文に追加しました。共有ステーションをロックします。',
     orderFailed: '注文を送信できませんでした',
     terminalConfirm: '決済端末の画面が緑になり「承認」と表示されましたか？確定するにはOK、失敗した場合はキャンセルを押してください。',
     startShiftSettle: '会計の前にシフトを開始してください',

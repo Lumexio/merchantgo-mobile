@@ -113,6 +113,7 @@ const es: Strings = {
     catalogFailed: 'No se pudo sincronizar el catálogo',
     startShiftOrders: 'Inicia un turno antes de crear pedidos',
     orderConfirmed: 'Pedido confirmado para {table}. La estación compartida se bloqueará.',
+    addedToOpen: 'Se agregó a la orden abierta de {table}. La estación compartida se bloqueará.',
     orderFailed: 'No se pudo enviar el pedido',
     terminalConfirm: '¿La terminal se puso en verde y dijo APROBADO? Pulsa Aceptar para confirmar el pago o Cancelar si falló.',
     startShiftSettle: 'Inicia un turno antes de cobrar pedidos',

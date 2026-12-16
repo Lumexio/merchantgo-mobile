@@ -251,6 +251,31 @@ export async function flushOfflineQueue(token: string): Promise<{ synced: number
   localStorage.setItem(OFFLINE_QUEUE_KEY, JSON.stringify(remaining));
   return { synced, remaining: remaining.length };
 }
+/**
+ * Adds a new round to a table's open order instead of opening a second one. Paid plans resend every line for
+ * server pricing; free plans, whose orders have no lines, append the items and the total.
+ */
+export function addToOpenOrder(order: any, round: ReturnType<typeof buildOrderPayload>, token: string) {
+  const body = order.lines?.length
+    ? {
+        lines: [
+          ...order.lines.map((line: any) => ({
+            menu_item_id: line.menu_item_id,
+            qty: line.qty,
+            ...(line.note ? { note: line.note } : {}),
+            ...(line.options?.length ? { options: line.options.map(({ group, option }: { group: string; option: string }) => ({ group, option })) } : {}),
+          })),
+          ...round.lines,
+        ],
+      }
+    : { items: [...(order.items || []), ...round.items], total: Number(((Number(order.total) || 0) + round.total).toFixed(2)) };
+  return request(`/orders/${encodeURIComponent(order.id)}/lines`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify(body),
+  });
+}
+
 export async function fetchActiveOrders(token?: string): Promise<any[]> {
   if (!token) return [];
   const result = await request('/orders/active', {

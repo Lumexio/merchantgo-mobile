@@ -111,6 +111,7 @@ const en = {
     catalogFailed: 'Catalog sync failed',
     startShiftOrders: 'Start a staff shift before creating orders',
     orderConfirmed: 'Order confirmed for {table}. The shared station will now lock.',
+    addedToOpen: 'Added to the open order for {table}. The shared station will now lock.',
     orderFailed: 'Order submission failed',
     terminalConfirm: 'Did the terminal screen turn green and say APPROVED? Press OK to confirm the payment, or Cancel if it failed.',
     startShiftSettle: 'Start a staff shift before settling orders',
