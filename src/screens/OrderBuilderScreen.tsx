@@ -11,6 +11,8 @@ import { MenuRegistrationModal } from '../components/MenuRegistrationModal';
 import { SetupWizard } from '../components/SetupWizard';
 import { Receipt } from '../components/Receipt';
 import type { ReceiptOrder } from '../components/Receipt';
+import { SplitPayment } from '../components/SplitPayment';
+import type { PaymentPart } from '../components/SplitPayment';
 import { getLocalBusinessName, getLocalCatalog, getLocalShift, isSoloBusiness, recordLocalOrder, listLocalOrders } from '../localPos';
 import type { LocalMenuItem } from '../localPos';
 
@@ -52,6 +54,7 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
   const [showExpressPayModal, setShowExpressPayModal] = useState(false);
   const [cashTendered, setCashTendered] = useState<number | null>(null);
   const [tip, setTip] = useState('');
+  const [splitting, setSplitting] = useState(false);
   const [showAdminSettings, setShowAdminSettings] = useState(false);
   const [showMenuRegistration, setShowMenuRegistration] = useState(false);
   const [showMyOrders, setShowMyOrders] = useState(false);
@@ -205,6 +208,19 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
       setSubmitting(false);
       alert(error instanceof Error ? error.message : t.order.orderFailed);
     }
+  };
+
+  // Split sales are recorded by the server; errors reach the split dialog, which stays open to retry.
+  const handleSplitSettle = async (payments: PaymentPart[]) => {
+    const payload = buildOrderPayload(cart, { table: selectedTable, payments });
+    let settled: ReceiptOrder = { id: payload.id, items: payload.items, total: cartTotal, tax, tip: payments.reduce((sum, part) => sum + (part.tip || 0), 0), payments, settled_at: new Date().toISOString() };
+    try { settled = (await settleExpressOrder(payload, session.token || ''))?.order || settled; } catch (e: any) { if (e.message.includes('fetch') || e.message.includes('Network')) enqueueOfflineOperation({ kind: 'settle_order', payload, created_at: new Date().toISOString() }); else throw e; }
+    setSplitting(false);
+    setShowExpressPayModal(false);
+    setCashTendered(null);
+    setReceipt(settled);
+    setCart([]);
+    setTip('');
   };
 
   const handleRapidExpressSettle = async (paymentMethod: 'CASH' | 'CARD') => {
@@ -568,6 +584,12 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
                   : t.order.manualCard}
               </button>
               
+              {!session.offline && (
+                <button onClick={() => setSplitting(true)} disabled={submitting} className="btn-secondary" style={{ width: '100%', padding: '14px', fontSize: '1rem' }}>
+                  {t.split.action}
+                </button>
+              )}
+
               {(!localStorage.getItem('terminal_provider') || localStorage.getItem('terminal_provider') === 'NONE') && isAdmin && (
                 <div onClick={() => setShowAdminSettings(true)} style={{ color: '#8b84f9', cursor: 'pointer', fontSize: '0.85rem', marginTop: '-6px', textDecoration: 'underline' }}>
                   {t.order.connectTerminal}
@@ -628,6 +650,7 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
         />
       )}
 
+      {splitting && <SplitPayment title={selectedTable} total={cartTotal} onPay={handleSplitSettle} onClose={() => setSplitting(false)} />}
       {receipt && <Receipt order={receipt} settings={session.offline ? { business_name: getLocalBusinessName() } : session.settings} onClose={() => setReceipt(null)} />}
       <SetupWizard session={session} onCatalogChange={items => setCatalog(displayCatalog(items))} />
 

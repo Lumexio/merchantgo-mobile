@@ -174,6 +174,7 @@ const ru: Strings = {
       dining: 'Общий зал №15',
     },
   },
+  split: { action: 'Разделить оплату', title: 'Разделить оплату', part: 'Часть', method: 'Способ оплаты', cash: 'Наличные', card: 'Карта', amount: 'Сумма', tip: 'Чаевые', remove: 'Убрать часть', addPart: 'Добавить часть', evenly: 'Поровну', left: 'Осталось оплатить', pay: 'Записать оплату', cancel: 'Отмена' },
   receipt: { discount: 'Скидка', tip: 'Чаевые', totalPaid: 'Всего оплачено', title: 'Чек', order: 'Заказ', subtotal: 'Подытог', tax: 'Налог', total: 'Итого', taxIncluded: 'Включая налог', paidBy: 'Оплата', cash: 'Наличные', card: 'Карта', thanks: 'Спасибо!', print: 'Печать или PDF', close: 'Следующий клиент' },
   setup: {
     title: "Настройка кассы",

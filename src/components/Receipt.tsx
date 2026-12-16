@@ -10,6 +10,7 @@ export interface ReceiptOrder {
   tax_rate?: number;
   tip?: number;
   discount?: { amount: number; reason: string };
+  payments?: { method: string; amount: number; tip?: number }[];
   payment_method?: string;
   settled_at?: string;
 }
@@ -58,7 +59,11 @@ export function Receipt({ order, settings, onClose }: { order: ReceiptOrder; set
           {tax > 0 && !addedOnTop && <div style={row}><span>{t.receipt.taxIncluded}{rate}</span><span>{money(tax)}</span></div>}
           {tip > 0 && <div style={row}><span>{t.receipt.tip}</span><span>{money(tip)}</span></div>}
           {tip > 0 && <div style={{ ...row, fontWeight: 700 }}><span>{t.receipt.totalPaid}</span><span>{money(total + tip)}</span></div>}
-          <div style={row}><span>{t.receipt.paidBy}</span><span>{method}</span></div>
+          {order.payments?.length
+            ? order.payments.map((part, i) => (
+              <div key={i} style={row}><span>{t.receipt.paidBy} {part.method === 'CASH' ? t.receipt.cash : t.receipt.card}</span><span>{money(part.amount + (part.tip || 0))}</span></div>
+            ))
+            : <div style={row}><span>{t.receipt.paidBy}</span><span>{method}</span></div>}
           <hr style={rule} />
           <div style={{ textAlign: 'center' }}>{t.receipt.thanks}</div>
         </div>

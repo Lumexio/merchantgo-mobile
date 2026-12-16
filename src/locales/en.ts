@@ -172,6 +172,7 @@ const en = {
       dining: 'General Dining #15',
     },
   },
+  split: { action: 'Split payment', title: 'Split payment', part: 'Part', method: 'Payment method', cash: 'Cash', card: 'Card', amount: 'Amount', tip: 'Tip', remove: 'Remove part', addPart: 'Add part', evenly: 'Split evenly', left: 'Left to pay', pay: 'Record payments', cancel: 'Cancel' },
   receipt: { discount: 'Discount', tip: 'Tip', totalPaid: 'Total paid', title: 'Receipt', order: 'Order', subtotal: 'Subtotal', tax: 'Tax', total: 'Total', taxIncluded: 'Includes tax', paidBy: 'Paid by', cash: 'Cash', card: 'Card', thanks: 'Thank you!', print: 'Print or save PDF', close: 'Next customer' },
   setup: {
     title: "Set up your register",
