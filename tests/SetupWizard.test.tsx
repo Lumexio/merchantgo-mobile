@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { SetupWizard } from '../src/components/SetupWizard';
-import { createLocalAdmin, getLocalCatalog, isSoloBusiness } from '../src/localPos';
+import { createLocalAdmin, getLocalBusinessName, getLocalCatalog, isSoloBusiness } from '../src/localPos';
 import type { MerchantSession } from '../src/api/cloudClient';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -42,6 +42,7 @@ describe('offline register setup', () => {
     const onCatalogChange = vi.fn();
     const view = await render(owner, onCatalogChange);
     await act(async () => {
+      change(view.querySelector<HTMLInputElement>('input:not([aria-label])')!, 'Tacos Ana');
       change(view.querySelector('select')!, 'MXN');
       change(view.querySelector<HTMLInputElement>('input[aria-label="Item name 1"]')!, 'Taco');
       change(view.querySelector<HTMLInputElement>('input[aria-label="Price 1"]')!, '25');
@@ -50,6 +51,7 @@ describe('offline register setup', () => {
 
     expect(getLocalCatalog()).toMatchObject([{ name: 'Taco', category: 'Menu', price: 25 }]);
     expect(localStorage.getItem('merchantgo.currency')).toBe('MXN');
+    expect(getLocalBusinessName()).toBe('Tacos Ana');
     expect(onCatalogChange).toHaveBeenCalled();
     expect(view.querySelector('[role="dialog"]')).toBeNull();
   });
@@ -61,6 +63,14 @@ describe('offline register setup', () => {
     expect(getLocalCatalog()).toEqual([]);
     expect(localStorage.getItem('merchantgo.currency')).toBeNull();
     expect(localStorage.getItem('merchantgo.setup_done')).toBe('1');
+    expect(getLocalBusinessName()).toBe('');
+  });
+
+  it('never prints the old "My Business" placeholder as a business name', async () => {
+    await createLocalAdmin('Ana', '1234', 'SOLO_FOOD_TRUCK');
+    const key = Object.keys(localStorage).find(k => k.endsWith('config'))!;
+    localStorage.setItem(key, JSON.stringify({ ...JSON.parse(localStorage.getItem(key)!), businessName: 'My Business' }));
+    expect(getLocalBusinessName()).toBe('');
   });
 });
 

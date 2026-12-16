@@ -9,7 +9,9 @@ import { ShiftControl } from '../components/ShiftControl';
 import { AdminSettings } from '../components/AdminSettings';
 import { MenuRegistrationModal } from '../components/MenuRegistrationModal';
 import { SetupWizard } from '../components/SetupWizard';
-import { getLocalCatalog, getLocalShift, isSoloBusiness, recordLocalOrder, listLocalOrders } from '../localPos';
+import { Receipt } from '../components/Receipt';
+import type { ReceiptOrder } from '../components/Receipt';
+import { getLocalBusinessName, getLocalCatalog, getLocalShift, isSoloBusiness, recordLocalOrder, listLocalOrders } from '../localPos';
 import type { LocalMenuItem } from '../localPos';
 
 interface OrderBuilderProps {
@@ -24,6 +26,7 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
   const isSoloModeInit = isSoloBusiness(session);
   // The owner of an offline register manages its menu; cloud menus are managed in the web app.
   const isAdmin = session.role === 'ADMIN' || (session.offline && session.role === 'OWNER');
+  const [receipt, setReceipt] = useState<ReceiptOrder | null>(null);
   const [mode, setMode] = useState<'EXPRESS' | 'TABLE'>(isSoloModeInit ? 'EXPRESS' : 'TABLE');
   const [activeOperator, setActiveOperator] = useState(() => getLocalShift()?.staffName || session.name);
   
@@ -223,16 +226,18 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
       }
 
       const payload = buildOrderPayload(cart, { paymentMethod, table: selectedTable });
+      // Queued or offline sales show the register's own total; the server prices queued ones on sync.
+      let settled: ReceiptOrder = { id: payload.id, items: payload.items, total: cartTotal, tax, payment_method: paymentMethod, settled_at: new Date().toISOString() };
       if (!session.offline) {
-        try { await settleExpressOrder(payload, session.token || ''); } catch (e: any) { if (e.message.includes('fetch') || e.message.includes('Network')) enqueueOfflineOperation({ kind: 'settle_order', payload, created_at: new Date().toISOString() }); else throw e; }
+        try { settled = (await settleExpressOrder(payload, session.token || ''))?.order || settled; } catch (e: any) { if (e.message.includes('fetch') || e.message.includes('Network')) enqueueOfflineOperation({ kind: 'settle_order', payload, created_at: new Date().toISOString() }); else throw e; }
       } else {
         if (!getLocalShift()) throw new Error(t.order.startShiftSettle);
-        recordLocalOrder(payload, true);
+        settled = { ...settled, id: recordLocalOrder(payload, true).id };
       }
       setSubmitting(false);
       setShowExpressPayModal(false);
       setCashTendered(null);
-      alert(format(t.order.expressDone, { method: paymentMethod === 'CASH' ? t.order.cash : t.order.card }));
+      setReceipt(settled);
       setCart([]);
     } catch (error) {
       setSubmitting(false);
@@ -607,6 +612,7 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
         />
       )}
 
+      {receipt && <Receipt order={receipt} settings={session.offline ? { business_name: getLocalBusinessName() } : session.settings} onClose={() => setReceipt(null)} />}
       <SetupWizard session={session} onCatalogChange={items => setCatalog(displayCatalog(items))} />
 
       {showMenuRegistration && (
