@@ -24,17 +24,22 @@ interface OrderBuilderProps {
 export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLock }) => {
   const { t } = useI18n();
   const expressTables = [t.order.tables.express1, t.order.tables.express2, t.order.tables.takeout];
-  const diningTables = [t.order.tables.patio, t.order.tables.vip, t.order.tables.bar, t.order.tables.dining];
+  // Cloud restaurants set their tables in the web app; offline registers keep a few generic ones.
+  const tableList = session.offline
+    ? [t.order.tables.patio, t.order.tables.vip, t.order.tables.bar, t.order.tables.dining].map(name => ({ name, area: '' }))
+    : (session.settings?.tables ?? []).map(table => ({ name: table.name, area: table.area || '' }));
+  const diningTables = tableList.map(table => table.name);
+  const tableAreas = [...new Set(tableList.map(table => table.area))];
   const isSoloModeInit = isSoloBusiness(session);
   // The owner of an offline register manages its menu; cloud menus are managed in the web app.
   const isAdmin = session.role === 'ADMIN' || (session.offline && session.role === 'OWNER');
   const [receipt, setReceipt] = useState<ReceiptOrder | null>(null);
-  const [mode, setMode] = useState<'EXPRESS' | 'TABLE'>(isSoloModeInit ? 'EXPRESS' : 'TABLE');
+  const [mode, setMode] = useState<'EXPRESS' | 'TABLE'>(isSoloModeInit || !diningTables.length ? 'EXPRESS' : 'TABLE');
   const [activeOperator, setActiveOperator] = useState(() => getLocalShift()?.staffName || session.name);
   
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedTable, setSelectedTable] = useState(isSoloModeInit ? expressTables[0] : diningTables[0]);
+  const [selectedTable, setSelectedTable] = useState(isSoloModeInit || !diningTables.length ? expressTables[0] : diningTables[0]);
   
   const [cart, setCart] = useState<any[]>(() => {
     try {
@@ -281,12 +286,15 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
             </button>
             <button
               onClick={() => { setMode('TABLE'); setSelectedTable(diningTables[0]); }}
-              style={{ padding: '8px 14px', borderRadius: '10px', border: 'none', background: mode === 'TABLE' ? '#00b368' : 'transparent', color: mode === 'TABLE' ? 'var(--text-main)' : '#ccc', fontWeight: 800, fontSize: '0.85rem', cursor: 'pointer', fontFamily: 'Outfit', display: 'flex', alignItems: 'center', gap: '6px', transition: 'all 0.2s' }}
+              disabled={!diningTables.length}
+              title={diningTables.length ? undefined : t.order.tablesNotSet}
+              style={{ opacity: diningTables.length ? 1 : 0.5, padding: '8px 14px', borderRadius: '10px', border: 'none', background: mode === 'TABLE' ? '#00b368' : 'transparent', color: mode === 'TABLE' ? 'var(--text-main)' : '#ccc', fontWeight: 800, fontSize: '0.85rem', cursor: 'pointer', fontFamily: 'Outfit', display: 'flex', alignItems: 'center', gap: '6px', transition: 'all 0.2s' }}
             >
               {t.order.tableMode}
             </button>
           </div>
           )}
+          {!isSoloModeInit && !diningTables.length && <span style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>{t.order.tablesNotSet}</span>}
 
         </div>
 
@@ -315,7 +323,12 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
             aria-label={t.order.table}
             style={{ background: 'var(--border-glass)', border: '1px solid var(--border-glass)', color: 'var(--text-main)', padding: '10px 18px', borderRadius: '12px', fontSize: '1.02rem', fontWeight: 700, fontFamily: 'Outfit', outline: 'none' }}
           >
-            {(mode === 'EXPRESS' ? expressTables : diningTables).map(table => <option key={table}>{table}</option>)}
+            {mode === 'EXPRESS'
+              ? expressTables.map(table => <option key={table}>{table}</option>)
+              : tableAreas.map(area => {
+                const options = tableList.filter(table => table.area === area).map(table => <option key={table.name} value={table.name}>{table.name}</option>);
+                return area ? <optgroup key={area} label={area}>{options}</optgroup> : options;
+              })}
           </select>
 
           {['CASHIER', 'MANAGER', 'ADMIN', 'OWNER'].includes(session.role?.toUpperCase()) && (
