@@ -199,9 +199,19 @@ export async function createLocalAdmin(
     active: true,
     pinHash: await hashPin(pin),
   };
-  const local = { deviceId, businessName: 'My Business', mode, staff };
+  const local = { deviceId, businessName: '', mode, staff };
   write(CONFIG_KEY, { ...local, staff: [staff] });
   return sessionFor(staff, { ...local, staff: [staff] });
+}
+
+// Registers made before v1.2.0 stored this placeholder, never a name the owner typed.
+export function getLocalBusinessName(): string {
+  const name = read<LocalConfig | null>(CONFIG_KEY, null)?.businessName || '';
+  return name === 'My Business' ? '' : name;
+}
+
+export function setLocalBusinessName(name: string): void {
+  write(CONFIG_KEY, { ...requireConfig(), businessName: name.trim().slice(0, 120) });
 }
 
 export async function addLocalStaff(name: string, pin: string): Promise<void> {
@@ -255,7 +265,7 @@ export function recordLocalOrder(
   if (!shift) throw new Error(strings().errors.startShiftOrders);
   const now = new Date().toISOString();
   const orders = read<LocalOrder[]>(ORDERS_KEY, []);
-  orders.push({
+  const order: LocalOrder = {
     id: crypto.randomUUID(),
     deviceId: local.deviceId,
     revision: 1,
@@ -269,9 +279,11 @@ export function recordLocalOrder(
     table: payload.table,
     createdAt: now,
     ...(settled ? { settledAt: now } : {}),
-  });
+  };
+  orders.push(order);
   write(ORDERS_KEY, orders);
   appendAuditLog(settled ? 'SETTLE_ORDER' : 'CREATE_ORDER', { table: payload.table, total: payload.total });
+  return order;
 }
 
 export function closeLocalShift(): LocalZReport {
@@ -366,7 +378,7 @@ export function createLocalSnapshot(): LocalSnapshot {
         id: 'branch_root',
         deviceId: local.deviceId,
         revision: 1,
-        name: local.businessName,
+        name: local.businessName || 'My Business',
       }],
       staffProfiles: local.staff.map(({ pinHash: _pinHash, ...staff }) => staff),
       orders: read<LocalOrder[]>(ORDERS_KEY, []).filter(order => Boolean(order.closedShiftId)),

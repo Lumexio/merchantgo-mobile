@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { useI18n } from '../i18n';
 import { COMMON_CURRENCIES, setCurrency } from '../money';
-import { addLocalMenuItem, getLocalCatalog } from '../localPos';
+import { addLocalMenuItem, getLocalCatalog, setLocalBusinessName } from '../localPos';
 import type { LocalMenuItem } from '../localPos';
 import type { MerchantSession } from '../api/cloudClient';
 
@@ -22,6 +22,7 @@ export function SetupWizard({ session, onCatalogChange }: Props) {
   const { t, lang } = useI18n();
   const [visible, setVisible] = useState(() => !localStorage.getItem(DONE_KEY));
   const [currency, setCode] = useState(() => localStorage.getItem('merchantgo.currency') || 'USD');
+  const [business, setBusiness] = useState('');
   const [items, setItems] = useState(EMPTY_ITEMS);
   const [error, setError] = useState('');
   if (!visible || !session.offline || !['OWNER', 'ADMIN'].includes(session.role)) return null;
@@ -50,6 +51,7 @@ export function SetupWizard({ session, onCatalogChange }: Props) {
       setError(err instanceof Error ? err.message : String(err));
       return;
     }
+    if (business.trim()) setLocalBusinessName(business);
     localStorage.setItem('merchantgo.currency', currency);
     setCurrency(currency);
     close();
@@ -62,6 +64,9 @@ export function SetupWizard({ session, onCatalogChange }: Props) {
           <h2 id="setup-title" style={{ margin: '0 0 6px' }}>{t.setup.title}</h2>
           <p style={{ margin: 0, color: 'var(--text-muted)' }}>{t.setup.intro}</p>
         </div>
+        <label style={{ display: 'grid', gap: '6px' }}>{t.setup.businessName}
+          <input value={business} maxLength={120} onChange={e => setBusiness(e.target.value)} style={fieldStyle} />
+        </label>
         <label style={{ display: 'grid', gap: '6px' }}>{t.setup.currency}
           {/* ds-allow-native-select: the Android app has no custom select; the start screen uses native ones too */}
           <select value={currency} onChange={e => setCode(e.target.value)} style={fieldStyle}>
