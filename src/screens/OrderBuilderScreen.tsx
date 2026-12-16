@@ -12,6 +12,7 @@ import { SetupWizard } from '../components/SetupWizard';
 import { Receipt } from '../components/Receipt';
 import type { ReceiptOrder } from '../components/Receipt';
 import { SplitPayment } from '../components/SplitPayment';
+import { BranchSwitcher } from '../components/BranchSwitcher';
 import type { PaymentPart } from '../components/SplitPayment';
 import { getLocalBusinessName, getLocalCatalog, getLocalShift, isSoloBusiness, recordLocalOrder, listLocalOrders } from '../localPos';
 import type { LocalMenuItem } from '../localPos';
@@ -19,9 +20,10 @@ import type { LocalMenuItem } from '../localPos';
 interface OrderBuilderProps {
   session: MerchantSession;
   onLock: () => void;
+  onBranchChange?: () => void;
 }
 
-export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLock }) => {
+export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLock, onBranchChange }) => {
   const { t } = useI18n();
   const expressTables = [t.order.tables.express1, t.order.tables.express2, t.order.tables.takeout];
   // Cloud restaurants set their tables in the web app; offline registers keep a few generic ones.
@@ -321,6 +323,8 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
               </button>
             </>
           )}
+          {/* Each location has its own menu, so a cart from the old one would not price. */}
+          <BranchSwitcher session={session} onChange={() => { localStorage.removeItem('merchantgo_mobile_cart_backup'); onBranchChange?.(); }} />
           <ShiftControl
             offline={session.offline}
             onLock={onLock}

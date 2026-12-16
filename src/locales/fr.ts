@@ -104,6 +104,7 @@ const fr: Strings = {
   },
   note: { title: 'Note pour la cuisine', label: 'Note pour la cuisine (allergies, sans oignon…)', price: 'Prix :', save: 'Enregistrer →', close: 'Fermer' },
   order: {
+    location: 'Établissement',
     tablesNotSet: "Pas encore de tables. Ajoutez-les dans l'app web, dans Paramètres.",
     tip: "Pourboire",
     tax: "Taxes :",
