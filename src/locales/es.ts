@@ -104,6 +104,7 @@ const es: Strings = {
   },
   note: { title: 'Nota para cocina', label: 'Nota para cocina (alergias, sin cebolla…)', price: 'Precio:', save: 'Guardar →', close: 'Cerrar' },
   order: {
+    tax: "Impuestos:",
     unsynced: 'Tienes pedidos sin sincronizar. Conéctate a internet antes de cerrar.',
     catalogDrive: 'Catálogo cargado desde tu Google Drive.',
     catalogServer: 'Catálogo cargado desde el almacenamiento de MerchantGo.',

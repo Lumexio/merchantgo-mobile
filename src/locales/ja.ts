@@ -104,6 +104,7 @@ const ja: Strings = {
   },
   note: { title: 'キッチンへのメモ', label: 'キッチンへのメモ（アレルギー、玉ねぎ抜きなど）', price: '価格：', save: '保存 →', close: '閉じる' },
   order: {
+    tax: "税:",
     unsynced: '同期されていないオフラインの注文があります。閉じる前にオンラインにしてください。',
     catalogDrive: 'Google Driveからカタログを読み込みました。',
     catalogServer: 'MerchantGoのサーバーからカタログを読み込みました。',
