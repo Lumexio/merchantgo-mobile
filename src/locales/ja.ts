@@ -104,6 +104,7 @@ const ja: Strings = {
   },
   note: { title: 'キッチンへのメモ', label: 'キッチンへのメモ（アレルギー、玉ねぎ抜きなど）', price: '価格：', save: '保存 →', close: '閉じる' },
   order: {
+    tip: "チップ",
     tax: "税:",
     unsynced: '同期されていないオフラインの注文があります。閉じる前にオンラインにしてください。',
     catalogDrive: 'Google Driveからカタログを読み込みました。',
@@ -173,7 +174,7 @@ const ja: Strings = {
       dining: '一般席15',
     },
   },
-  receipt: { title: 'レシート', order: '注文', subtotal: '小計', tax: '税', total: '合計', taxIncluded: '内税', paidBy: '支払方法', cash: '現金', card: 'カード', thanks: 'ありがとうございました！', print: '印刷またはPDF保存', close: '次のお客様' },
+  receipt: { discount: '割引', tip: 'チップ', totalPaid: 'お支払い合計', title: 'レシート', order: '注文', subtotal: '小計', tax: '税', total: '合計', taxIncluded: '内税', paidBy: '支払方法', cash: '現金', card: 'カード', thanks: 'ありがとうございました！', print: '印刷またはPDF保存', close: '次のお客様' },
   setup: {
     title: "レジの設定",
     intro: "通貨を選び、いくつか商品を追加して販売を始めましょう。メニューはいつでも変更できます。",

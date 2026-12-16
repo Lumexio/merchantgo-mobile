@@ -8,6 +8,8 @@ export interface ReceiptOrder {
   total: number;
   tax?: number;
   tax_rate?: number;
+  tip?: number;
+  discount?: { amount: number; reason: string };
   payment_method?: string;
   settled_at?: string;
 }
@@ -31,6 +33,8 @@ const rule = { border: 'none', borderTop: '1px dashed #000', margin: '12px 0' };
 export function Receipt({ order, settings, onClose }: { order: ReceiptOrder; settings?: ReceiptSettings; onClose: () => void }) {
   const { t } = useI18n();
   const tax = Number(order.tax) || 0;
+  const tip = Number(order.tip) || 0;
+  const discount = Number(order.discount?.amount) || 0;
   const total = Number(order.total) || 0;
   const addedOnTop = settings?.prices_include_tax === false;
   const method = ({ CASH: t.receipt.cash, CARD: t.receipt.card } as Record<string, string>)[order.payment_method || ''] || order.payment_method;
@@ -47,10 +51,13 @@ export function Receipt({ order, settings, onClose }: { order: ReceiptOrder; set
           <hr style={rule} />
           {order.items.map((item, i) => <div key={i}>{String(item)}</div>)}
           <hr style={rule} />
+          {discount > 0 && <div style={row}><span>{t.receipt.discount} ({order.discount?.reason})</span><span>-{money(discount)}</span></div>}
           {tax > 0 && addedOnTop && <div style={row}><span>{t.receipt.subtotal}</span><span>{money(total - tax)}</span></div>}
           {tax > 0 && addedOnTop && <div style={row}><span>{t.receipt.tax}{rate}</span><span>{money(tax)}</span></div>}
           <div style={{ ...row, fontWeight: 700, fontSize: '1.1rem' }}><span>{t.receipt.total}</span><span>{money(total)}</span></div>
           {tax > 0 && !addedOnTop && <div style={row}><span>{t.receipt.taxIncluded}{rate}</span><span>{money(tax)}</span></div>}
+          {tip > 0 && <div style={row}><span>{t.receipt.tip}</span><span>{money(tip)}</span></div>}
+          {tip > 0 && <div style={{ ...row, fontWeight: 700 }}><span>{t.receipt.totalPaid}</span><span>{money(total + tip)}</span></div>}
           <div style={row}><span>{t.receipt.paidBy}</span><span>{method}</span></div>
           <hr style={rule} />
           <div style={{ textAlign: 'center' }}>{t.receipt.thanks}</div>
