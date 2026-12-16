@@ -177,6 +177,12 @@ export function getLocalMode(): LocalMode {
   return config()?.mode || 'SOLO_FOOD_TRUCK';
 }
 
+/** A solo counter (cloud business type "solo", or an offline register in solo mode) has one operator and no tables. */
+export function isSoloBusiness(session: Pick<MerchantSession, 'mode' | 'settings'>): boolean {
+  const type = session.settings?.business_type;
+  return type ? type === 'solo' : session.mode === 'SOLO_FOOD_TRUCK';
+}
+
 export async function createLocalAdmin(
   name: string,
   pin: string,

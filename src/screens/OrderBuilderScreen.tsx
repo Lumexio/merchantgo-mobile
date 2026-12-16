@@ -8,7 +8,8 @@ import type { MerchantSession } from '../api/cloudClient';
 import { ShiftControl } from '../components/ShiftControl';
 import { AdminSettings } from '../components/AdminSettings';
 import { MenuRegistrationModal } from '../components/MenuRegistrationModal';
-import { getLocalCatalog, getLocalShift, recordLocalOrder, listLocalOrders } from '../localPos';
+import { SetupWizard } from '../components/SetupWizard';
+import { getLocalCatalog, getLocalShift, isSoloBusiness, recordLocalOrder, listLocalOrders } from '../localPos';
 import type { LocalMenuItem } from '../localPos';
 
 interface OrderBuilderProps {
@@ -20,7 +21,9 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
   const { t } = useI18n();
   const expressTables = [t.order.tables.express1, t.order.tables.express2, t.order.tables.takeout];
   const diningTables = [t.order.tables.patio, t.order.tables.vip, t.order.tables.bar, t.order.tables.dining];
-  const isSoloModeInit = session.mode === 'SOLO_FOOD_TRUCK';
+  const isSoloModeInit = isSoloBusiness(session);
+  // The owner of an offline register manages its menu; cloud menus are managed in the web app.
+  const isAdmin = session.role === 'ADMIN' || (session.offline && session.role === 'OWNER');
   const [mode, setMode] = useState<'EXPRESS' | 'TABLE'>(isSoloModeInit ? 'EXPRESS' : 'TABLE');
   const [activeOperator, setActiveOperator] = useState(() => getLocalShift()?.staffName || session.name);
   
@@ -241,6 +244,8 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', backgroundColor: '#0a0c10' }}>
       <header style={{ borderBottom: '1px solid var(--border-glass)', padding: '14px 28px', backgroundColor: 'rgba(16,19,26,0.95)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '14px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+          {/* A solo counter sells express only; tables appear for businesses with staff. */}
+          {!isSoloModeInit && (
           <div style={{ display: 'flex', background: 'rgba(0,0,0,0.5)', padding: '4px', borderRadius: '12px', border: '1px solid var(--border-glass)' }}>
             <button
               onClick={() => { setMode('EXPRESS'); setSelectedTable(expressTables[0]); }}
@@ -255,6 +260,7 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
               {t.order.tableMode}
             </button>
           </div>
+          )}
 
         </div>
 
@@ -262,7 +268,7 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
           <button onClick={() => setShowMyOrders(true)} className="btn-secondary" style={{ padding: '10px 14px', background: 'rgba(255,255,255,0.05)', color: 'var(--text-main)', border: '1px solid rgba(255,255,255,0.1)' }}>
             {t.order.myTables}
           </button>
-          {session.role === 'ADMIN' && (
+          {isAdmin && (
             <>
               <button onClick={() => setShowMenuRegistration(true)} className="btn-secondary" style={{ padding: '10px 14px', borderColor: 'var(--accent-success)', color: 'var(--accent-success)' }}>
                 {t.order.menuButton}
@@ -358,7 +364,7 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
                 <p style={{ color: 'var(--text-muted)', marginBottom: '18px' }}>
                   {t.order.firstItemBody}
                 </p>
-                {session.role === 'ADMIN' && session.offline && (
+                {isAdmin && session.offline && (
                   <button onClick={() => setShowMenuRegistration(true)} className="btn-staff" style={{ padding: '12px 20px' }}>
                     {t.order.openMenuReg}
                   </button>
@@ -535,7 +541,7 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
                   : t.order.manualCard}
               </button>
               
-              {(!localStorage.getItem('terminal_provider') || localStorage.getItem('terminal_provider') === 'NONE') && session.role === 'ADMIN' && (
+              {(!localStorage.getItem('terminal_provider') || localStorage.getItem('terminal_provider') === 'NONE') && isAdmin && (
                 <div onClick={() => setShowAdminSettings(true)} style={{ color: '#8b84f9', cursor: 'pointer', fontSize: '0.85rem', marginTop: '-6px', textDecoration: 'underline' }}>
                   {t.order.connectTerminal}
                 </div>
@@ -594,6 +600,8 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
           onClose={() => setShowAdminSettings(false)}
         />
       )}
+
+      <SetupWizard session={session} onCatalogChange={items => setCatalog(displayCatalog(items))} />
 
       {showMenuRegistration && (
         <MenuRegistrationModal
