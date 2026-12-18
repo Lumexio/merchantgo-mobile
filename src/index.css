@@ -270,3 +270,29 @@ select:disabled {
   font-size: 1.2rem;
   cursor: pointer;
 }
+
+/* Read by screen readers, not shown. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Checkboxes and radios big enough to tap; the browser default is 13 px. */
+input[type="checkbox"],
+input[type="radio"] {
+  inline-size: 24px;
+  block-size: 24px;
+  flex-shrink: 0;
+  accent-color: var(--accent-success);
+}
+
+/* Phones: the cart goes under the menu instead of covering it (WCAG 1.4.10 reflow). */
+@media (max-width: 600px) {
+  .order-layout { flex-direction: column; overflow: visible !important; }
+  .order-menu { padding: 16px !important; border-right: none !important; overflow: visible !important; }
+  .order-cart { width: 100% !important; border-left: none !important; border-top: 1px solid var(--border-glass); }
+}

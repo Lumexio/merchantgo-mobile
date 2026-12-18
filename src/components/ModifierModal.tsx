@@ -61,7 +61,7 @@ export const ModifierModal: React.FC<ModifierModalProps> = ({ item, onClose, onC
             </legend>
             {group.options.map(option => (
               <label key={option.name} style={{ display: 'flex', alignItems: 'center', gap: '12px', minHeight: '48px', color: 'var(--text-main)', cursor: 'pointer' }}>
-                <input type={group.multiple ? 'checkbox' : 'radio'} name={group.name} checked={isPicked(group, option.name)} onChange={() => toggle(group, option)} style={{ width: '22px', height: '22px' }} />
+                <input type={group.multiple ? 'checkbox' : 'radio'} name={group.name} checked={isPicked(group, option.name)} onChange={() => toggle(group, option)} />
                 <span style={{ flex: 1 }}>{option.name}</span>
                 {Number(option.price) > 0 && <span style={{ color: 'var(--text-muted)' }}>+{money(Number(option.price))}</span>}
               </label>
@@ -72,7 +72,7 @@ export const ModifierModal: React.FC<ModifierModalProps> = ({ item, onClose, onC
         <label style={{ fontSize: '0.85rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700, display: 'block', marginBottom: '14px' }}>
           {t.note.label}
           <input
-            type="text" value={note} maxLength={80} aria-label={t.note.title}
+            type="text" value={note} maxLength={80}
             onChange={event => setNote(event.target.value)}
             style={{ display: 'block', width: '100%', marginTop: '10px', minHeight: '48px', padding: '12px 16px', borderRadius: '14px', border: '1px solid var(--border-glass)', background: 'var(--glass-overlay)', color: 'var(--text-main)', fontSize: '1.05rem', textTransform: 'none' }}
           />

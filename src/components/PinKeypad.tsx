@@ -1,4 +1,5 @@
-import { LanguageSelect, useI18n } from '../i18n';
+import { LanguageSelect, format, useI18n } from '../i18n';
+import { Field } from './ui';
 import React, { useState } from 'react';
 import { Lock, Delete, ShieldCheck } from 'lucide-react';
 import { authenticatePin } from '../api/cloudClient';
@@ -50,7 +51,7 @@ export const PinKeypad: React.FC<PinKeypadProps> = ({ onAuthenticate }) => {
   };
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px', background: 'radial-gradient(circle at center, #151a24 0%, #0a0c10 100%)' }}>
+    <main style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px', background: 'radial-gradient(circle at center, #151a24 0%, #0a0c10 100%)' }}>
       <div className="glass-tablet" style={{ maxWidth: '460px', width: '100%', padding: '48px 36px', textAlign: 'center', boxShadow: '0 25px 50px -12px rgba(0,0,0,0.7)' }}>
         <div style={{ width: '64px', height: '64px', borderRadius: '20px', background: 'linear-gradient(135deg, var(--accent-success), #008033)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 20px', color: '#000', boxShadow: '0 8px 25px rgba(0, 255, 102, 0.3)' }}>
           <Lock size={32} />
@@ -63,18 +64,14 @@ export const PinKeypad: React.FC<PinKeypadProps> = ({ onAuthenticate }) => {
         </p>
 
         {cloud && (
-          <input
-            type="text"
-            autoCapitalize="characters"
-            placeholder={t.pin.stationCode}
-            aria-label={t.pin.stationCode}
-            value={stationCode}
-            onChange={(event) => setStationCode(event.target.value.toUpperCase())}
-            style={{ width: '100%', minHeight: '48px', marginBottom: '24px', padding: '12px 16px', borderRadius: '12px', border: '1px solid var(--border-glass)', background: 'var(--glass-overlay)', color: 'var(--text-main)', fontSize: '1.1rem', textAlign: 'center', letterSpacing: '0.15em' }}
-          />
+          <div style={{ marginBottom: '24px', textAlign: 'left' }}>
+            <Field label={t.pin.stationCode} autoCapitalize="characters" value={stationCode} onChange={(event) => setStationCode(event.target.value.toUpperCase())} />
+          </div>
         )}
 
         <div style={{ display: 'flex', justifyContent: 'center', gap: '16px', marginBottom: '32px' }}>
+          {/* The dots only show progress; this reads it out after each digit. */}
+          <span role="status" className="sr-only">{pin.length ? format(t.pin.progress, { count: pin.length }) : ''}</span>
           {[0, 1, 2, 3].map((idx) => (
             <div 
               key={idx} 
@@ -92,8 +89,8 @@ export const PinKeypad: React.FC<PinKeypadProps> = ({ onAuthenticate }) => {
         </div>
 
         {error && (
-          <div style={{ color: '#ff4d4d', fontSize: '0.9rem', fontWeight: 700, marginBottom: '20px', backgroundColor: 'rgba(var(--accent-error-rgb, 255, 77, 77), 0.1)', padding: '8px', borderRadius: '8px' }}>
-            ⚠ {error}
+          <div role="alert" style={{ color: '#ff4d4d', fontSize: '0.9rem', fontWeight: 700, marginBottom: '20px', backgroundColor: 'rgba(var(--accent-error-rgb, 255, 77, 77), 0.1)', padding: '8px', borderRadius: '8px' }}>
+            <span aria-hidden="true">⚠</span> {error}
           </div>
         )}
 
@@ -137,6 +134,6 @@ export const PinKeypad: React.FC<PinKeypadProps> = ({ onAuthenticate }) => {
         </div>
 
       </div>
-    </div>
+    </main>
   );
 };

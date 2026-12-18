@@ -30,7 +30,7 @@ describe('split payments at the express register', () => {
     document.body.appendChild(view);
     await act(async () => { createRoot(view).render(<OrderBuilderScreen session={session} onLock={vi.fn()} />); });
 
-    await act(async () => { ([...view.querySelectorAll('h3')].find(h => h.textContent === 'Latte')!.closest('.glass-tablet') as HTMLElement).click(); });
+    await act(async () => { [...view.querySelectorAll<HTMLButtonElement>('button.glass-tablet')].find(tile => tile.textContent!.includes('Latte'))!.click(); });
     await act(async () => { button(view, 'Save').click(); });
     await act(async () => { button(view, 'Pay & Settle').click(); });
     await act(async () => { button(view, 'Split payment').click(); });

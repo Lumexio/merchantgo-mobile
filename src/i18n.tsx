@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext, useEffect, useState } from 'react';
 import en, { type Strings } from './locales/en';
 import es from './locales/es';
 import fr from './locales/fr';
@@ -33,6 +33,8 @@ const I18nContext = createContext<I18nValue | null>(null);
 export function I18nProvider({ children }: { children: React.ReactNode }) {
   const [lang, setLangState] = useState(currentLang);
   const setLang = (next: string) => { localStorage.setItem(LANG_KEY, next); setLangState(next); };
+  // Screen readers pick their voice from the page language.
+  useEffect(() => { document.documentElement.lang = lang; }, [lang]);
   return <I18nContext.Provider value={{ t: LOCALES[lang], lang, setLang }}>{children}</I18nContext.Provider>;
 }
 

@@ -38,7 +38,7 @@ describe('menu add-ons on Android', () => {
     document.body.appendChild(view);
     await act(async () => { createRoot(view).render(<OrderBuilderScreen session={session} onLock={vi.fn()} />); });
 
-    await act(async () => { ([...view.querySelectorAll('h3')].find(h => h.textContent === 'Latte')!.closest('.glass-tablet') as HTMLElement).click(); });
+    await act(async () => { [...view.querySelectorAll<HTMLButtonElement>('button.glass-tablet')].find(tile => tile.textContent!.includes('Latte'))!.click(); });
     expect(button(view, 'Save').disabled).toBe(true);
     await act(async () => { choice(view, 'Large').click(); });
     await act(async () => { choice(view, 'Oat milk').click(); });

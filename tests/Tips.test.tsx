@@ -35,7 +35,7 @@ describe('tips at payment', () => {
     const session = { id: 'c', name: 'Cass', role: 'CASHIER', plan: 'PRO', token: 't', mode: 'SOLO_FOOD_TRUCK', settings: { business_type: 'solo' } } as unknown as MerchantSession;
     const view = await render(<OrderBuilderScreen session={session} onLock={vi.fn()} />);
 
-    await act(async () => { ([...view.querySelectorAll('h3')].find(h => h.textContent === 'Latte')!.closest('.glass-tablet') as HTMLElement).click(); });
+    await act(async () => { [...view.querySelectorAll<HTMLButtonElement>('button.glass-tablet')].find(tile => tile.textContent!.includes('Latte'))!.click(); });
     await act(async () => { button(view, 'Save').click(); });
     await act(async () => { button(view, 'Pay & Settle').click(); });
     await act(async () => { button(view, '15%').click(); });
