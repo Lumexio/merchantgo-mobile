@@ -21,7 +21,7 @@ async function sendRound(openOrders: unknown[]) {
   const view = document.createElement('div');
   document.body.appendChild(view);
   await act(async () => { createRoot(view).render(<><UIHost /><OrderBuilderScreen session={waiter} onLock={vi.fn()} /></>); });
-  await act(async () => { ([...view.querySelectorAll('h3')].find(h => h.textContent === 'Cola')!.closest('.glass-tablet') as HTMLElement).click(); });
+  await act(async () => { [...view.querySelectorAll<HTMLButtonElement>('button.glass-tablet')].find(tile => tile.textContent!.includes('Cola'))!.click(); });
   await act(async () => { button(view, 'Save').click(); });
   await act(async () => { button(view, 'Confirm').click(); });
   return { fetchMock, view };

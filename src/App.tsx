@@ -69,7 +69,7 @@ export default function App() {
 
   if (isFirstLaunch) {
     return (
-      <div style={{ minHeight: '100vh', backgroundColor: '#0a0c10', color: 'var(--text-main)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <main style={{ minHeight: '100vh', backgroundColor: '#0a0c10', color: 'var(--text-main)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         <div style={{ background: 'rgba(24, 25, 33, 0.75)', padding: '40px', borderRadius: '16px', border: '1px solid var(--border-glass)', width: '100%', maxWidth: '400px', textAlign: 'center' }}>
           <h1 style={{ fontSize: '2rem', marginBottom: '8px', color: 'var(--primary-pos, var(--primary))' }}>MerchantGo</h1>
           <p style={{ color: '#9496a3', marginBottom: '32px' }}>{t.start.tagline}</p>
@@ -78,8 +78,8 @@ export default function App() {
           {!isSettingUpOffline ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
               {authError && <p style={{ color: 'var(--accent-error)' }}>{authError}</p>}
-              <input type="email" placeholder={t.start.ownerEmail} aria-label={t.start.ownerEmail} value={email} onChange={event => setEmail(event.target.value)} style={{ padding: '12px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.1)', background: 'var(--bg-input)', color: 'var(--text-main)' }} />
-              <input type="password" placeholder={t.start.password} aria-label={t.start.password} value={password} onChange={event => setPassword(event.target.value)} style={{ padding: '12px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.1)', background: 'var(--bg-input)', color: 'var(--text-main)' }} />
+              <input type="email" autoComplete="email" placeholder={t.start.ownerEmail} aria-label={t.start.ownerEmail} value={email} onChange={event => setEmail(event.target.value)} style={{ padding: '12px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.1)', background: 'var(--bg-input)', color: 'var(--text-main)' }} />
+              <input type="password" autoComplete="current-password" placeholder={t.start.password} aria-label={t.start.password} value={password} onChange={event => setPassword(event.target.value)} style={{ padding: '12px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.1)', background: 'var(--bg-input)', color: 'var(--text-main)' }} />
               <button style={{ padding: '14px', borderRadius: '8px', border: 'none', background: 'var(--accent-success)', color: '#000', fontWeight: 600 }} onClick={async () => {
                 try {
                   setAuthError('');
@@ -122,7 +122,7 @@ export default function App() {
             </div>
           )}
         </div>
-      </div>
+      </main>
     );
   }
 
