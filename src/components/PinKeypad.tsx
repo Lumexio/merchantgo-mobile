@@ -129,9 +129,9 @@ export const PinKeypad: React.FC<PinKeypadProps> = ({ onAuthenticate }) => {
           </button>
         </div>
 
-        <div style={{ borderTop: '1px solid var(--border-glass)', paddingTop: '24px', fontSize: '0.8rem', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}>
+        {!cloud && <div style={{ borderTop: '1px solid var(--border-glass)', paddingTop: '24px', fontSize: '0.8rem', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}>
           <ShieldCheck size={14} color="var(--accent-success)" /> {t.pin.offlineNote}
-        </div>
+        </div>}
 
       </div>
     </main>

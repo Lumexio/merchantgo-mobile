@@ -13,7 +13,7 @@ interface ShiftControlProps {
 }
 
 export function ShiftControl({ offline, onLock, onShiftChange }: ShiftControlProps) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const [shift, setShift] = useState<LocalShift | null>(() => getLocalShift());
   const [open, setOpen] = useState(false);
   const [pin, setPin] = useState('');
@@ -70,7 +70,7 @@ export function ShiftControl({ offline, onLock, onShiftChange }: ShiftControlPro
         <Dialog onClose={() => setOpen(false)} aria-label={shift ? t.shift.active : t.shift.start} className="glass-tablet" style={{ width: '100%', maxWidth: '420px', padding: '32px' }}>
             <h2 style={{ marginBottom: '8px' }}>{shift ? t.shift.active : t.shift.start}</h2>
             <p style={{ color: 'var(--text-muted)', marginBottom: '20px' }}>
-              {shift ? format(t.shift.started, { time: new Date(shift.openedAt).toLocaleString() }) : t.shift.enterPin}
+              {shift ? format(t.shift.started, { time: new Date(shift.openedAt).toLocaleString(lang) }) : t.shift.enterPin}
             </p>
             {!shift && (
               <input
@@ -96,7 +96,7 @@ export function ShiftControl({ offline, onLock, onShiftChange }: ShiftControlPro
                     <div key={order.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 0', borderTop: '1px solid var(--border-glass)', opacity: order.status === 'REFUNDED' ? 0.5 : 1 }}>
                       <div>
                         <div>{order.table}</div>
-                        <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{order.paymentMethod}</div>
+                        <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{t.methods[order.paymentMethod as 'CASH' | 'CARD'] || order.paymentMethod}</div>
                       </div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                         <span style={{ textDecoration: order.status === 'REFUNDED' ? 'line-through' : 'none' }}>{money(order.total)}</span>

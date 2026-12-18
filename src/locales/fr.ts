@@ -1,6 +1,8 @@
 import type { Strings } from './en';
 
 const fr: Strings = {
+  methods: { CASH: "Espèces", CARD: "Carte" },
+  names: { counter: "Comptoir", main: "Établissement principal" },
   start: {
     tagline: 'Caisse express mobile',
     ownerEmail: 'E-mail du propriétaire',
@@ -8,7 +10,7 @@ const fr: Strings = {
     signIn: 'Se connecter et synchroniser le catalogue',
     signInFailed: 'Échec de la connexion',
     sharedPin: 'Utiliser le PIN du poste partagé',
-    continueOffline: 'Continuer hors ligne (base locale)',
+    continueOffline: "Utiliser sans internet",
     createAdmin: 'Créer un administrateur local',
     adminName: "Nom de l'administrateur (ex. Marco)",
     soloFoodTruck: 'Food truck solo',
@@ -114,7 +116,7 @@ const fr: Strings = {
     tax: "Taxes :",
     unsynced: 'Des commandes hors ligne ne sont pas synchronisées. Connectez-vous à Internet avant de fermer.',
     catalogDrive: 'Catalogue chargé depuis votre Google Drive.',
-    catalogServer: 'Catalogue chargé depuis le stockage MerchantGo.',
+    catalogServer: "Menu à jour.",
     catalogFailed: 'Échec de la synchronisation du catalogue',
     startShiftOrders: 'Démarrez un service avant de créer des commandes',
     orderConfirmed: 'Commande confirmée pour {table}. Le poste partagé va se verrouiller.',

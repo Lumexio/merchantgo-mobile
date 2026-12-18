@@ -1,6 +1,8 @@
 import type { Strings } from './en';
 
 const ja: Strings = {
+  methods: { CASH: "現金", CARD: "カード" },
+  names: { counter: "カウンター", main: "本店" },
   start: {
     tagline: 'モバイルエクスプレスレジ',
     ownerEmail: 'オーナーのメールアドレス',
@@ -8,7 +10,7 @@ const ja: Strings = {
     signIn: 'ログインしてカタログを同期',
     signInFailed: 'ログインできませんでした',
     sharedPin: '共有ステーションのPINを使う',
-    continueOffline: 'オフラインで続ける（端末内データベース）',
+    continueOffline: "インターネットなしで使う",
     createAdmin: '端末の管理者を作成',
     adminName: '管理者名（例：マルコ）',
     soloFoodTruck: '個人フードトラック',
@@ -114,7 +116,7 @@ const ja: Strings = {
     tax: "税:",
     unsynced: '同期されていないオフラインの注文があります。閉じる前にオンラインにしてください。',
     catalogDrive: 'Google Driveからカタログを読み込みました。',
-    catalogServer: 'MerchantGoのサーバーからカタログを読み込みました。',
+    catalogServer: "メニューは最新です。",
     catalogFailed: 'カタログを同期できませんでした',
     startShiftOrders: '注文を作成する前にシフトを開始してください',
     orderConfirmed: '{table}の注文を確定しました。共有ステーションをロックします。',

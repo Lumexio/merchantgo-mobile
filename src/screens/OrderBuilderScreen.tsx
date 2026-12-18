@@ -1,3 +1,4 @@
+import { shownName } from '../names';
 import { format, useI18n } from '../i18n';
 import { money, withTax } from '../money';
 import React, { useEffect, useState } from 'react';
@@ -654,7 +655,7 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
               ) : myOrders.map(order => (
                 <div key={order.id} style={{ background: 'var(--bg-input)', padding: '16px', borderRadius: '12px', border: '1px solid var(--border-glass)' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
-                    <strong style={{ fontSize: '1.2rem', color: 'var(--text-main)' }}>{order.table || t.order.expressOrder}</strong>
+                    <strong style={{ fontSize: '1.2rem', color: 'var(--text-main)' }}>{shownName(order.table, t) || t.order.expressOrder}</strong>
                     <span style={{ color: 'var(--accent-success)', fontSize: '1.1rem', fontWeight: 800, fontFamily: 'Outfit' }}>{money((order.total || 0))}</span>
                   </div>
                   <div style={{ color: 'var(--text-muted)', fontSize: '0.85rem', marginBottom: '12px' }}>

@@ -1,4 +1,6 @@
 const en = {
+  methods: { CASH: "Cash", CARD: "Card" },
+  names: { counter: "Counter", main: "Main location" },
   start: {
     tagline: 'Mobile express register',
     ownerEmail: 'Owner email',
@@ -6,7 +8,7 @@ const en = {
     signIn: 'Sign In & Sync Catalog',
     signInFailed: 'Sign in failed',
     sharedPin: 'Use Shared Station PIN',
-    continueOffline: 'Continue Offline (Local Database)',
+    continueOffline: "Use without internet",
     createAdmin: 'Create Local Admin',
     adminName: 'Admin name (e.g. Marco)',
     soloFoodTruck: 'Solo Food Truck',
@@ -112,7 +114,7 @@ const en = {
     tax: "Tax:",
     unsynced: 'You have unsynced offline orders! Please go online before closing.',
     catalogDrive: 'Catalog loaded from your Google Drive.',
-    catalogServer: 'Catalog loaded from MerchantGo managed storage.',
+    catalogServer: "Menu up to date.",
     catalogFailed: 'Catalog sync failed',
     startShiftOrders: 'Start a staff shift before creating orders',
     orderConfirmed: 'Order confirmed for {table}. The shared station will now lock.',
