@@ -3,6 +3,7 @@ import { money } from '../money';
 import React, { useState } from 'react';
 import { X } from 'lucide-react';
 import type { ChosenOption, OptionGroup } from '../api/cloudClient';
+import { Dialog } from './ui';
 
 interface ModifierModalProps {
   item: any;
@@ -43,8 +44,7 @@ export const ModifierModal: React.FC<ModifierModalProps> = ({ item, onClose, onC
   };
 
   return (
-    <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.85)', backdropFilter: 'blur(10px)', zIndex: 100, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px' }}>
-      <div className="glass-tablet" style={{ width: '100%', maxWidth: '580px', padding: '36px', position: 'relative', border: '1px solid var(--border-glass)' }}>
+    <Dialog onClose={onClose} aria-label={t.note.title} className="glass-tablet" style={{ width: '100%', maxWidth: '580px', padding: '36px', position: 'relative', border: '1px solid var(--border-glass)' }}>
         <button onClick={onClose} aria-label={t.note.close} style={{ position: 'absolute', top: '24px', right: '24px', background: 'var(--glass-overlay-hover)', border: 'none', borderRadius: '12px', width: '42px', height: '42px', color: 'var(--text-main)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <X size={22} />
         </button>
@@ -88,7 +88,6 @@ export const ModifierModal: React.FC<ModifierModalProps> = ({ item, onClose, onC
             {t.note.save}
           </button>
         </div>
-      </div>
-    </div>
+    </Dialog>
   );
 };
