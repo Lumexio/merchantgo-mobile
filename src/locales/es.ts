@@ -1,6 +1,8 @@
 import type { Strings } from './en';
 
 const es: Strings = {
+  methods: { CASH: "Efectivo", CARD: "Tarjeta" },
+  names: { counter: "Mostrador", main: "Sucursal principal" },
   start: {
     tagline: 'Caja express móvil',
     ownerEmail: 'Correo del dueño',
@@ -8,7 +10,7 @@ const es: Strings = {
     signIn: 'Iniciar sesión y sincronizar catálogo',
     signInFailed: 'No se pudo iniciar sesión',
     sharedPin: 'Usar PIN de estación compartida',
-    continueOffline: 'Continuar sin conexión (base de datos local)',
+    continueOffline: "Usar sin internet",
     createAdmin: 'Crear administrador local',
     adminName: 'Nombre del administrador (p. ej. Marco)',
     soloFoodTruck: 'Food Truck individual',
@@ -114,7 +116,7 @@ const es: Strings = {
     tax: "Impuestos:",
     unsynced: 'Tienes pedidos sin sincronizar. Conéctate a internet antes de cerrar.',
     catalogDrive: 'Catálogo cargado desde tu Google Drive.',
-    catalogServer: 'Catálogo cargado desde el almacenamiento de MerchantGo.',
+    catalogServer: "Menú al día.",
     catalogFailed: 'No se pudo sincronizar el catálogo',
     startShiftOrders: 'Inicia un turno antes de crear pedidos',
     orderConfirmed: 'Pedido confirmado para {table}. La estación compartida se bloqueará.',

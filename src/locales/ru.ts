@@ -1,6 +1,8 @@
 import type { Strings } from './en';
 
 const ru: Strings = {
+  methods: { CASH: "Наличные", CARD: "Карта" },
+  names: { counter: "Стойка", main: "Главный филиал" },
   start: {
     tagline: 'Мобильная экспресс-касса',
     ownerEmail: 'Эл. почта владельца',
@@ -8,7 +10,7 @@ const ru: Strings = {
     signIn: 'Войти и синхронизировать каталог',
     signInFailed: 'Не удалось войти',
     sharedPin: 'Войти по PIN общей станции',
-    continueOffline: 'Продолжить без интернета (локальная база)',
+    continueOffline: "Работать без интернета",
     createAdmin: 'Создать локального администратора',
     adminName: 'Имя администратора (например, Марко)',
     soloFoodTruck: 'Фудтрак (один)',
@@ -114,7 +116,7 @@ const ru: Strings = {
     tax: "Налог:",
     unsynced: 'Есть несинхронизированные офлайн-заказы. Подключитесь к интернету перед закрытием.',
     catalogDrive: 'Каталог загружен из вашего Google Drive.',
-    catalogServer: 'Каталог загружен с серверов MerchantGo.',
+    catalogServer: "Меню обновлено.",
     catalogFailed: 'Не удалось синхронизировать каталог',
     startShiftOrders: 'Начните смену, прежде чем создавать заказы',
     orderConfirmed: 'Заказ для {table} подтверждён. Общая станция будет заблокирована.',

@@ -1,3 +1,4 @@
+import { shownName } from '../names';
 import { useEffect, useState } from 'react';
 import { BRANCH_KEY, fetchBranches } from '../api/cloudClient';
 import type { MerchantSession } from '../api/cloudClient';
@@ -45,7 +46,7 @@ export function BranchSwitcher({ session, onChange }: { session: MerchantSession
       onChange={event => pick(event.target.value)}
       style={{ background: 'var(--border-glass)', border: '1px solid var(--border-glass)', color: 'var(--text-main)', padding: '10px 14px', minHeight: '48px', borderRadius: '12px', fontSize: '0.95rem' }}
     >
-      {branches.map(branch => <option key={branchKey(branch)} value={branchKey(branch)}>{branch.name}</option>)}
+      {branches.map(branch => <option key={branchKey(branch)} value={branchKey(branch)}>{shownName(branch.name, t)}</option>)}
     </select>
   );
 }
