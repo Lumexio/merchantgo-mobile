@@ -1,3 +1,5 @@
+import { strings } from '../i18n';
+import { notify } from '../components/ui';
 const API_URL = import.meta.env.VITE_API_BASE_URL || 'https://api.merchantgo.store/api/v1';
 
 export interface MerchantSession {
@@ -220,7 +222,7 @@ export function enqueueOfflineOperation(operation: OfflineOperation): void {
     localStorage.setItem(OFFLINE_QUEUE_KEY, JSON.stringify(queue));
   } catch (e: any) {
     if (e.name === 'QuotaExceededError' || e.message.includes('Quota')) {
-      alert('⚠️ Storage Full: Connect to a mobile hotspot to sync past orders before continuing.');
+      notify(strings().errors.storageFull, 'error');
       throw new Error('LOCAL_STORAGE_FULL');
     }
     throw e;

@@ -16,6 +16,7 @@ import {
   previewLocalMerge,
 } from '../localPos';
 import type { LocalSnapshot } from '../localPos';
+import { Dialog } from './ui';
 
 interface Props {
   operator: MerchantSession;
@@ -65,8 +66,7 @@ export function AdminSettings({ operator, onClose }: Props) {
   };
 
   return (
-    <div style={{ position: 'fixed', inset: 0, zIndex: 300, background: 'rgba(0,0,0,.9)', overflowY: 'auto', padding: '24px' }}>
-      <div className="glass-tablet" style={{ maxWidth: '620px', margin: '20px auto', padding: '32px' }}>
+    <Dialog onClose={onClose} aria-label={t.admin.title} className="glass-tablet" style={{ maxWidth: '620px', margin: '20px auto', padding: '32px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: '16px', marginBottom: '24px' }}>
           <div>
             <h2>{t.admin.title}</h2>
@@ -137,8 +137,7 @@ export function AdminSettings({ operator, onClose }: Props) {
           </select>
         </section>
         {status && <p style={{ marginTop: '18px', color: 'var(--accent-success)' }}>{status}</p>}
-      </div>
-    </div>
+    </Dialog>
   );
 }
 

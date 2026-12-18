@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Clock3, LogOut, UserCheck } from 'lucide-react';
 import { addLocalStaff, closeLocalShift, getLocalMode, getLocalShift, startLocalShift, getLocalShiftStats, listSettledLocalOrders, refundLocalOrder } from '../localPos';
 import type { LocalShift } from '../localPos';
+import { Dialog, ask, askText, notify } from './ui';
 
 interface ShiftControlProps {
   offline?: boolean;
@@ -36,7 +37,7 @@ export function ShiftControl({ offline, onLock, onShiftChange }: ShiftControlPro
   const close = () => {
     try {
       const report = closeLocalShift();
-      alert(format(t.shift.zSummary, { id: report.id, count: report.orderCount, gross: money(report.grossRevenue) }));
+      notify(format(t.shift.zSummary, { id: report.id, count: report.orderCount, gross: money(report.grossRevenue) }), 'success');
       setShift(null);
       onShiftChange(null);
       setOpen(false);
@@ -47,13 +48,13 @@ export function ShiftControl({ offline, onLock, onShiftChange }: ShiftControlPro
   };
 
   const addCrew = async () => {
-    const name = window.prompt(t.shift.crewName);
+    const name = await askText(t.shift.crewName);
     if (!name) return;
-    const crewPin = window.prompt(t.shift.crewPin);
+    const crewPin = await askText(t.shift.crewPin, { inputMode: 'numeric' });
     if (!crewPin) return;
     try {
       await addLocalStaff(name, crewPin);
-      alert(format(t.shift.crewAdded, { name }));
+      notify(format(t.shift.crewAdded, { name }), 'success');
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : t.shift.crewFailed);
     }
@@ -66,8 +67,7 @@ export function ShiftControl({ offline, onLock, onShiftChange }: ShiftControlPro
         {shift ? format(t.shift.button, { name: shift.staffName }) : t.shift.start}
       </button>
       {open && (
-        <div style={{ position: 'fixed', inset: 0, zIndex: 250, background: 'rgba(0,0,0,.85)', display: 'grid', placeItems: 'center', padding: '24px' }}>
-          <div className="glass-tablet" style={{ width: '100%', maxWidth: '420px', padding: '32px' }}>
+        <Dialog onClose={() => setOpen(false)} aria-label={shift ? t.shift.active : t.shift.start} className="glass-tablet" style={{ width: '100%', maxWidth: '420px', padding: '32px' }}>
             <h2 style={{ marginBottom: '8px' }}>{shift ? t.shift.active : t.shift.start}</h2>
             <p style={{ color: 'var(--text-muted)', marginBottom: '20px' }}>
               {shift ? format(t.shift.started, { time: new Date(shift.openedAt).toLocaleString() }) : t.shift.enterPin}
@@ -101,7 +101,7 @@ export function ShiftControl({ offline, onLock, onShiftChange }: ShiftControlPro
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                         <span style={{ textDecoration: order.status === 'REFUNDED' ? 'line-through' : 'none' }}>{money(order.total)}</span>
                         {order.status !== 'REFUNDED' && (
-                          <button onClick={() => { if(window.confirm(t.shift.voidConfirm)) { refundLocalOrder(order.id); setOpen(false); setTimeout(() => setOpen(true), 10); } }} className="btn-secondary" style={{ padding: '4px 8px', fontSize: '0.7rem', color: '#ff4444' }}>{t.shift.void}</button>
+                          <button onClick={async () => { if (await ask(t.shift.voidConfirm, { danger: true })) { refundLocalOrder(order.id); setOpen(false); setTimeout(() => setOpen(true), 10); } }} className="btn-secondary" style={{ padding: '4px 8px', fontSize: '0.7rem', color: '#ff4444' }}>{t.shift.void}</button>
                         )}
                       </div>
                     </div>
@@ -125,8 +125,7 @@ export function ShiftControl({ offline, onLock, onShiftChange }: ShiftControlPro
                 {t.shift.addCrew}
               </button>
             )}
-          </div>
-        </div>
+        </Dialog>
       )}
     </>
   );

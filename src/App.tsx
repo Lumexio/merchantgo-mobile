@@ -9,6 +9,7 @@ import { loginMerchantGoAccount } from './api/cloudClient';
 import { createLocalAdmin, hasLocalRegister } from './localPos';
 import type { LocalMode } from './localPos';
 import packageJson from '../package.json';
+import { ask } from './components/ui';
 
 export default function App() {
   const { t } = useI18n();
@@ -43,8 +44,8 @@ export default function App() {
         if (latestVersion && latestVersion !== currentVersion && currentVersion !== '0.0.0') {
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
           const apkAsset = release.assets?.find((a: any) => a.name.endsWith('.apk'));
-          if (apkAsset && window.confirm(format(t.start.updatePrompt, { version: latestVersion }))) {
-            window.open(apkAsset.browser_download_url, '_system');
+          if (apkAsset) {
+            ask(format(t.start.updatePrompt, { version: latestVersion })).then(yes => { if (yes) window.open(apkAsset.browser_download_url, '_system'); });
           }
         }
       })

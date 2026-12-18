@@ -5,6 +5,7 @@ import { COMMON_CURRENCIES, setCurrency } from '../money';
 import { addLocalMenuItem, getLocalCatalog, setLocalBusinessName } from '../localPos';
 import type { LocalMenuItem } from '../localPos';
 import type { MerchantSession } from '../api/cloudClient';
+import { Dialog } from './ui';
 
 const DONE_KEY = 'merchantgo.setup_done';
 const EMPTY_ITEMS = [{ name: '', price: '' }, { name: '', price: '' }, { name: '', price: '' }];
@@ -58,8 +59,7 @@ export function SetupWizard({ session, onCatalogChange }: Props) {
   };
 
   return (
-    <div style={{ position: 'fixed', inset: 0, zIndex: 300, background: 'rgba(0,0,0,.9)', overflowY: 'auto', padding: '24px' }}>
-      <form role="dialog" aria-modal="true" aria-labelledby="setup-title" onSubmit={finish} className="glass-tablet" style={{ maxWidth: '520px', margin: '20px auto', padding: '28px', display: 'grid', gap: '16px' }}>
+    <Dialog as="form" onClose={close} aria-labelledby="setup-title" onSubmit={finish} className="glass-tablet" style={{ maxWidth: '520px', margin: '20px auto', padding: '28px', display: 'grid', gap: '16px' }}>
         <div>
           <h2 id="setup-title" style={{ margin: '0 0 6px' }}>{t.setup.title}</h2>
           <p style={{ margin: 0, color: 'var(--text-muted)' }}>{t.setup.intro}</p>
@@ -87,8 +87,7 @@ export function SetupWizard({ session, onCatalogChange }: Props) {
           <button type="button" className="btn-secondary" onClick={close} style={{ padding: '12px 18px', minHeight: '48px' }}>{t.setup.skip}</button>
           <button type="submit" className="btn-staff" style={{ padding: '12px 18px', minHeight: '48px' }}>{t.setup.finish}</button>
         </div>
-      </form>
-    </div>
+    </Dialog>
   );
 }
 // ds-allow-hardcode:end

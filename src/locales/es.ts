@@ -179,6 +179,7 @@ const es: Strings = {
   },
   split: { action: 'Dividir pago', title: 'Dividir pago', part: 'Parte', method: 'Método de pago', cash: 'Efectivo', card: 'Tarjeta', amount: 'Monto', tip: 'Propina', remove: 'Quitar parte', addPart: 'Agregar parte', evenly: 'Dividir en partes iguales', left: 'Falta por pagar', pay: 'Registrar pagos', cancel: 'Cancelar' },
   options: { required: 'obligatorio', optional: 'opcional' },
+  ui: { ok: 'Aceptar', cancel: 'Cancelar', close: 'Cerrar' },
   receipt: { discount: 'Descuento', tip: 'Propina', totalPaid: 'Total pagado', title: 'Recibo', order: 'Orden', subtotal: 'Subtotal', tax: 'Impuesto', total: 'Total', taxIncluded: 'Incluye impuesto', paidBy: 'Pagado con', cash: 'Efectivo', card: 'Tarjeta', thanks: '¡Gracias!', print: 'Imprimir o guardar PDF', close: 'Siguiente cliente' },
   setup: {
     title: "Configura tu caja",
@@ -193,6 +194,7 @@ const es: Strings = {
     finish: "Empezar a vender",
   },
   errors: {
+    storageFull: 'El almacenamiento está lleno. Conéctate a internet para sincronizar los pedidos anteriores antes de tomar nuevos.',
     initFirst: 'Primero inicializa la caja local',
     pinFormat: 'Usa un PIN de empleado de 4 dígitos',
     soloOnlyAdmin: 'En modo Food Truck individual el administrador es el único operador',

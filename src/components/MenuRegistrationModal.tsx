@@ -3,6 +3,7 @@ import { money } from '../money';
 import { useState } from 'react';
 import { addLocalMenuItem, getLocalCatalog, removeLocalMenuItem } from '../localPos';
 import type { LocalMenuItem } from '../localPos';
+import { Dialog } from './ui';
 
 interface Props {
   onClose: () => void;
@@ -24,8 +25,7 @@ export function MenuRegistrationModal({ onClose, onCatalogChange }: Props) {
   };
 
   return (
-    <div style={{ position: 'fixed', inset: 0, zIndex: 300, background: 'rgba(0,0,0,.9)', overflowY: 'auto', padding: '24px' }}>
-      <div className="glass-tablet" style={{ maxWidth: '620px', margin: '20px auto', padding: '32px' }}>
+    <Dialog onClose={onClose} aria-label={isIngredient ? t.menuReg.titleIngredient : t.menuReg.titleItem} className="glass-tablet" style={{ maxWidth: '620px', margin: '20px auto', padding: '32px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: '16px', marginBottom: '24px' }}>
           <div>
             <h2>{isIngredient ? t.menuReg.titleIngredient : t.menuReg.titleItem}</h2>
@@ -68,8 +68,7 @@ export function MenuRegistrationModal({ onClose, onCatalogChange }: Props) {
             ))}
           </div>
         </section>
-      </div>
-    </div>
+    </Dialog>
   );
 }
 

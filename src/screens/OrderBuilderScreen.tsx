@@ -13,6 +13,7 @@ import { Receipt } from '../components/Receipt';
 import type { ReceiptOrder } from '../components/Receipt';
 import { SplitPayment } from '../components/SplitPayment';
 import { BranchSwitcher } from '../components/BranchSwitcher';
+import { Dialog, ask, notify } from '../components/ui';
 import type { PaymentPart } from '../components/SplitPayment';
 import { getLocalBusinessName, getLocalCatalog, getLocalShift, isSoloBusiness, recordLocalOrder, listLocalOrders } from '../localPos';
 import type { LocalMenuItem } from '../localPos';
@@ -218,11 +219,11 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
       }
       setSubmitting(false);
       setCart([]); // Clear cart upon successful table send
-      alert(confirmation);
+      notify(confirmation, 'success');
       onLock();
     } catch (error) {
       setSubmitting(false);
-      alert(error instanceof Error ? error.message : t.order.orderFailed);
+      notify(error instanceof Error ? error.message : t.order.orderFailed, 'error');
     }
   };
 
@@ -253,7 +254,7 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
         // ponytail: The Human Webhook pattern. Instead of building complex infrastructure, we pause execution
         // and force the cashier to visually verify the terminal screen after they return from the intent.
         if (provider && provider !== 'NONE') {
-          const approved = window.confirm(t.order.terminalConfirm);
+          const approved = await ask(t.order.terminalConfirm);
           if (!approved) {
             setSubmitting(false);
             return;
@@ -278,7 +279,7 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
       setTip('');
     } catch (error) {
       setSubmitting(false);
-      alert(error instanceof Error ? error.message : t.order.settleFailed);
+      notify(error instanceof Error ? error.message : t.order.settleFailed, 'error');
     }
   };
 
@@ -552,8 +553,7 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
       )}
 
       {showExpressPayModal && (
-        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.88)', backdropFilter: 'blur(12px)', zIndex: 200, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px' }}>
-          <div className="glass-tablet" style={{ width: '100%', maxWidth: '540px', padding: '40px', position: 'relative', border: '2px solid var(--accent-success)', textAlign: 'center' }}>
+        <Dialog onClose={() => setShowExpressPayModal(false)} aria-label={t.order.expressTitle} className="glass-tablet" style={{ width: '100%', maxWidth: '540px', padding: '40px', position: 'relative', border: '2px solid var(--accent-success)', textAlign: 'center' }}>
             <span style={{ fontSize: '0.8rem', color: 'var(--accent-success)', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.05em', display: 'block', marginBottom: '8px' }}>
               {t.order.expressTitle}
             </span>
@@ -633,14 +633,12 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
               </button>
             </div>
 
-          </div>
-        </div>
+        </Dialog>
       )}
 
       {/* ponytail: Minimal unabstracted inline modal for viewing own orders */}
       {showMyOrders && (
-        <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.85)', backdropFilter: 'blur(8px)', zIndex: 300, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px' }}>
-          <div className="glass-tablet" style={{ width: '100%', maxWidth: '600px', maxHeight: '80vh', display: 'flex', flexDirection: 'column', border: '1px solid var(--border-glass)' }}>
+        <Dialog onClose={() => setShowMyOrders(false)} aria-label={t.order.myTablesTitle} className="glass-tablet" style={{ width: '100%', maxWidth: '600px', maxHeight: '80vh', display: 'flex', flexDirection: 'column', border: '1px solid var(--border-glass)' }}>
             <div style={{ padding: '24px', borderBottom: '1px solid var(--border-glass)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div>
                 <h2 style={{ color: 'var(--text-main)' }}>{t.order.myTablesTitle}</h2>
@@ -671,8 +669,7 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
                 </div>
               ))}
             </div>
-          </div>
-        </div>
+        </Dialog>
       )}
 
       {showAdminSettings && (

@@ -179,6 +179,7 @@ const fr: Strings = {
   },
   split: { action: 'Partager le paiement', title: 'Partager le paiement', part: 'Partie', method: 'Moyen de paiement', cash: 'Espèces', card: 'Carte', amount: 'Montant', tip: 'Pourboire', remove: 'Retirer la partie', addPart: 'Ajouter une partie', evenly: 'Partager à parts égales', left: 'Reste à payer', pay: 'Enregistrer les paiements', cancel: 'Annuler' },
   options: { required: 'obligatoire', optional: 'facultatif' },
+  ui: { ok: 'OK', cancel: 'Annuler', close: 'Fermer' },
   receipt: { discount: 'Remise', tip: 'Pourboire', totalPaid: 'Total payé', title: 'Reçu', order: 'Commande', subtotal: 'Sous-total', tax: 'Taxe', total: 'Total', taxIncluded: 'Taxe incluse', paidBy: 'Payé par', cash: 'Espèces', card: 'Carte', thanks: 'Merci !', print: 'Imprimer ou enregistrer en PDF', close: 'Client suivant' },
   setup: {
     title: "Configurez votre caisse",
@@ -193,6 +194,7 @@ const fr: Strings = {
     finish: "Commencer à vendre",
   },
   errors: {
+    storageFull: "Le stockage est plein. Connectez-vous à internet pour synchroniser les commandes passées avant d'en prendre de nouvelles.",
     initFirst: "Initialisez d'abord la caisse locale",
     pinFormat: 'Utilisez un PIN employé à 4 chiffres',
     soloOnlyAdmin: "En mode food truck solo, l'administrateur est le seul opérateur",

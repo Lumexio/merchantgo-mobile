@@ -1,6 +1,7 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import { useI18n } from '../i18n';
 import { money } from '../money';
+import { Dialog } from './ui';
 
 export interface ReceiptOrder {
   id: string;
@@ -42,8 +43,7 @@ export function Receipt({ order, settings, onClose }: { order: ReceiptOrder; set
   const rate = order.tax_rate ? ` ${order.tax_rate}%` : '';
 
   return (
-    <div style={{ position: 'fixed', inset: 0, zIndex: 300, background: 'rgba(0,0,0,.9)', overflowY: 'auto', padding: '24px' }}>
-      <div role="dialog" aria-modal="true" aria-label={t.receipt.title} style={{ maxWidth: '420px', margin: '20px auto', display: 'grid', gap: '16px' }}>
+    <Dialog onClose={onClose} aria-label={t.receipt.title} style={{ maxWidth: '420px', margin: '20px auto', display: 'grid', gap: '16px' }}>
         <div className="receipt-print" style={paper}>
           {settings?.business_name && <strong style={{ display: 'block', textAlign: 'center', fontSize: '1.15rem' }}>{settings.business_name}</strong>}
           {settings?.address && <div style={{ textAlign: 'center' }}>{settings.address}</div>}
@@ -71,8 +71,7 @@ export function Receipt({ order, settings, onClose }: { order: ReceiptOrder; set
           <button type="button" className="btn-secondary" onClick={onClose} style={{ padding: '12px 18px', minHeight: '48px' }}>{t.receipt.close}</button>
           <button type="button" className="btn-staff" onClick={() => { printReceipt().catch(() => null); }} style={{ padding: '12px 18px', minHeight: '48px' }}>{t.receipt.print}</button>
         </div>
-      </div>
-    </div>
+    </Dialog>
   );
 }
 // ds-allow-hardcode:end

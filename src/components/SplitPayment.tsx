@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { useI18n } from '../i18n';
 import { money } from '../money';
+import { Dialog } from './ui';
 
 export interface PaymentPart {
   method: 'CASH' | 'CARD';
@@ -55,8 +56,7 @@ export function SplitPayment({ title, total, onPay, onClose }: Props) {
   };
 
   return (
-    <div style={{ position: 'fixed', inset: 0, zIndex: 350, background: 'rgba(0,0,0,.92)', overflowY: 'auto', padding: '24px' }}>
-      <form role="dialog" aria-modal="true" aria-labelledby="split-title" onSubmit={submit} className="glass-tablet" style={{ maxWidth: '560px', margin: '20px auto', padding: '28px', display: 'grid', gap: '16px' }}>
+    <Dialog as="form" onClose={onClose} aria-labelledby="split-title" onSubmit={submit} className="glass-tablet" style={{ maxWidth: '560px', margin: '20px auto', padding: '28px', display: 'grid', gap: '16px' }}>
         <h2 id="split-title" style={{ margin: 0 }}>{t.split.title} {title} · {money(total)}</h2>
         {parts.map((part, index) => (
           <fieldset key={index} style={{ border: 'none', padding: 0, margin: 0, display: 'grid', gridTemplateColumns: 'auto 1fr 1fr auto', gap: '8px', alignItems: 'center' }}>
@@ -81,8 +81,7 @@ export function SplitPayment({ title, total, onPay, onClose }: Props) {
           <button type="button" className="btn-secondary" onClick={onClose} style={{ padding: '12px 18px', minHeight: '48px' }}>{t.split.cancel}</button>
           <button type="submit" className="btn-staff" disabled={!ready || saving} style={{ padding: '12px 18px', minHeight: '48px', opacity: ready ? 1 : 0.5 }}>{t.split.pay}</button>
         </div>
-      </form>
-    </div>
+    </Dialog>
   );
 }
 // ds-allow-hardcode:end
