@@ -15,6 +15,7 @@ import type { ReceiptOrder } from '../components/Receipt';
 import { SplitPayment } from '../components/SplitPayment';
 import { BranchSwitcher } from '../components/BranchSwitcher';
 import { Dialog, ask, notify } from '../components/ui';
+import { payByCard, payCardParts, usesTerminal } from '../components/TerminalPayment';
 import type { PaymentPart } from '../components/SplitPayment';
 import { getLocalBusinessName, getLocalCatalog, getLocalShift, isSoloBusiness, recordLocalOrder, listLocalOrders } from '../localPos';
 import type { LocalMenuItem } from '../localPos';
@@ -229,7 +230,14 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
   };
 
   // Split sales are recorded by the server; errors reach the split dialog, which stays open to retry.
-  const handleSplitSettle = async (payments: PaymentPart[]) => {
+  const handleSplitSettle = async (parts: PaymentPart[]) => {
+    // A Point terminal on this register charges each card part first; giving up part way leaves charges to refund.
+    const paid = await payCardParts({ token: session.offline ? undefined : session.token, payments: parts });
+    if (!paid.payments) {
+      if (paid.charged.length) notify(format(t.terminal.charged, { amounts: paid.charged.map(money).join(', ') }), 'error');
+      return;
+    }
+    const payments = paid.payments;
     const payload = buildOrderPayload(cart, { table: selectedTable, payments });
     let settled: ReceiptOrder = { id: payload.id, items: payload.items, total: cartTotal, tax, tip: payments.reduce((sum, part) => sum + (part.tip || 0), 0), payments, settled_at: new Date().toISOString() };
     try { settled = (await settleExpressOrder(payload, session.token || ''))?.order || settled; } catch (e: any) { if (e.message.includes('fetch') || e.message.includes('Network')) enqueueOfflineOperation({ kind: 'settle_order', payload, created_at: new Date().toISOString() }); else throw e; }
@@ -244,7 +252,16 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
   const handleRapidExpressSettle = async (paymentMethod: 'CASH' | 'CARD') => {
     setSubmitting(true);
     try {
-      if (paymentMethod === 'CARD') {
+      let terminalChargeId: string | undefined;
+      if (paymentMethod === 'CARD' && !session.offline && usesTerminal(session.token)) {
+        // A Point terminal on this register takes the card; the sale is recorded only once it is approved.
+        const card = await payByCard({ token: session.token, amount: due });
+        if (!card.ok) {
+          setSubmitting(false);
+          return;
+        }
+        terminalChargeId = card.terminalChargeId;
+      } else if (paymentMethod === 'CARD') {
         const provider = localStorage.getItem('terminal_provider');
         if (provider === 'MERCADOPAGO') {
           window.location.href = `intent://pay?amount=${due}#Intent;scheme=mercadopago;package=com.mercadopago.wallet;end;`;
@@ -263,7 +280,7 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
         }
       }
 
-      const payload = buildOrderPayload(cart, { paymentMethod, table: selectedTable, ...(tipAmount ? { tip: tipAmount } : {}) });
+      const payload = buildOrderPayload(cart, { paymentMethod, table: selectedTable, ...(tipAmount ? { tip: tipAmount } : {}), ...(terminalChargeId ? { terminalChargeId } : {}) });
       // Queued or offline sales show the register's own total; the server prices queued ones on sync.
       let settled: ReceiptOrder = { id: payload.id, items: payload.items, total: cartTotal, tax, tip: tipAmount, payment_method: paymentMethod, settled_at: new Date().toISOString() };
       if (!session.offline) {

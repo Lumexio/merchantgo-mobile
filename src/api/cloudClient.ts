@@ -301,3 +301,26 @@ export async function fetchActiveOrders(token?: string): Promise<any[]> {
     time: order.time || 'Cloud',
   }));
 }
+
+// Card terminals (Mercado Pago Point), connected by the owner in the web app.
+export interface TerminalCharge { id: string; status: 'PENDING' | 'APPROVED' | 'CANCELED' | 'FAILED' | 'EXPIRED' | 'REFUNDED'; amount: number; status_detail: string }
+
+export function mercadoPagoStatus(token: string): Promise<{ configured: boolean; connected: boolean }> {
+  return request('/payments/mercadopago/status', { headers: authorized(token) });
+}
+
+export function listCardTerminals(token: string): Promise<{ terminals: { id: string; operating_mode: string }[] }> {
+  return request('/payments/terminals', { headers: authorized(token) });
+}
+
+export function createTerminalCharge(token: string, terminalId: string, amount: number): Promise<{ charge: TerminalCharge }> {
+  return request('/payments/terminal-charges', { method: 'POST', headers: authorized(token, true), body: JSON.stringify({ terminalId, amount }) });
+}
+
+export function getTerminalCharge(token: string, id: string): Promise<{ charge: TerminalCharge }> {
+  return request(`/payments/terminal-charges/${encodeURIComponent(id)}`, { headers: authorized(token) });
+}
+
+export function cancelTerminalCharge(token: string, id: string): Promise<{ charge: TerminalCharge }> {
+  return request(`/payments/terminal-charges/${encodeURIComponent(id)}/cancel`, { method: 'POST', headers: authorized(token) });
+}

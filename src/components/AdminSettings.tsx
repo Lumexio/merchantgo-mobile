@@ -17,6 +17,7 @@ import {
 } from '../localPos';
 import type { LocalSnapshot } from '../localPos';
 import { Dialog } from './ui';
+import { TerminalPicker } from './TerminalPayment';
 
 interface Props {
   operator: MerchantSession;
@@ -135,6 +136,7 @@ export function AdminSettings({ operator, onClose }: Props) {
             <option value="CLIP">Clip Terminal</option>
             <option value="MERCADOPAGO">MercadoPago Point</option>
           </select>
+          {operator.token && <TerminalPicker token={operator.token} style={inputStyle} />}
         </section>
         {status && <p style={{ marginTop: '18px', color: 'var(--accent-success)' }}>{status}</p>}
     </Dialog>

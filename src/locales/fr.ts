@@ -54,6 +54,7 @@ const fr: Strings = {
     startButton: 'Démarrer le service',
     addCrew: "Ajouter un membre de l'équipe",
   },
+  terminal: {"picker": "Terminal de paiement de cette caisse", "byHand": "Confirmer les cartes à la main", "charging": "Encaisser {amount} sur le terminal", "sending": "Envoi du montant au terminal…", "waiting": "En attente du paiement du client sur le terminal…", "cancelling": "Annulation sur le terminal…", "declined": "Le terminal n'a pas accepté la carte.", "canceled": "Le paiement a été annulé sur le terminal.", "expired": "Le délai du terminal a expiré avant le paiement du client.", "retry": "Réessayer", "cancel": "Annuler le paiement", "charged": "Déjà encaissé sur le terminal : {amounts}. Remboursez-le dans Mercado Pago si cette vente n'aboutit pas."},
   admin: {
     title: 'Paramètres et synchronisation',
     body: "Les données de caisse restent sur cet appareil jusqu'à ce que vous les envoyiez ou les fusionniez.",
