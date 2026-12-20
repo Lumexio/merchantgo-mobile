@@ -285,15 +285,15 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
   };
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', backgroundColor: '#0a0c10' }}>
-      <header style={{ borderBottom: '1px solid var(--border-glass)', padding: '14px 28px', backgroundColor: 'rgba(16,19,26,0.95)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '14px' }}>
+    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', backgroundColor: 'var(--bg-dark)' }}>
+      <header style={{ borderBottom: '1px solid var(--border-glass)', padding: '14px 28px', backgroundColor: 'var(--nav-bg)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '14px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
           {/* A solo counter sells express only; tables appear for businesses with staff. */}
           {!isSoloModeInit && (
-          <div style={{ display: 'flex', background: 'rgba(0,0,0,0.5)', padding: '4px', borderRadius: '12px', border: '1px solid var(--border-glass)' }}>
+          <div style={{ display: 'flex', background: 'var(--glass-overlay)', padding: '4px', borderRadius: 0, border: '1px solid var(--border-glass)' }}>
             <button
               onClick={() => { setMode('EXPRESS'); setSelectedTable(expressTables[0]); }}
-              style={{ padding: '8px 14px', borderRadius: '10px', border: 'none', background: mode === 'EXPRESS' ? 'var(--accent-success)' : 'transparent', color: mode === 'EXPRESS' ? '#000' : 'var(--text-main)', fontWeight: 900, fontSize: '0.85rem', cursor: 'pointer', fontFamily: 'Outfit', display: 'flex', alignItems: 'center', gap: '6px', transition: 'all 0.2s' }}
+              style={{ padding: '8px 14px', borderRadius: 0, border: 'none', background: mode === 'EXPRESS' ? 'var(--accent-success)' : 'transparent', color: mode === 'EXPRESS' ? 'var(--on-success)' : 'var(--text-main)', fontWeight: 900, fontSize: '0.85rem', cursor: 'pointer', fontFamily: 'var(--font-mono)', display: 'flex', alignItems: 'center', gap: '6px', transition: 'all 0.2s' }}
             >
               <Zap size={15} /> {t.order.expressMode}
             </button>
@@ -301,7 +301,7 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
               onClick={() => { setMode('TABLE'); setSelectedTable(diningTables[0]); }}
               disabled={!diningTables.length}
               title={diningTables.length ? undefined : t.order.tablesNotSet}
-              style={{ opacity: diningTables.length ? 1 : 0.5, padding: '8px 14px', borderRadius: '10px', border: 'none', background: mode === 'TABLE' ? '#00b368' : 'transparent', color: mode === 'TABLE' ? '#000' : '#ccc', fontWeight: 800, fontSize: '0.85rem', cursor: 'pointer', fontFamily: 'Outfit', display: 'flex', alignItems: 'center', gap: '6px', transition: 'all 0.2s' }}
+              style={{ opacity: diningTables.length ? 1 : 0.5, padding: '8px 14px', borderRadius: 0, border: 'none', background: mode === 'TABLE' ? '#00b368' : 'transparent', color: mode === 'TABLE' ? '#000' : '#ccc', fontWeight: 800, fontSize: '0.85rem', cursor: 'pointer', fontFamily: 'var(--font-mono)', display: 'flex', alignItems: 'center', gap: '6px', transition: 'all 0.2s' }}
             >
               {t.order.tableMode}
             </button>
@@ -312,7 +312,7 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
-          <button onClick={() => setShowMyOrders(true)} className="btn-secondary" style={{ padding: '10px 14px', background: 'rgba(255,255,255,0.05)', color: 'var(--text-main)', border: '1px solid rgba(255,255,255,0.1)' }}>
+          <button onClick={() => setShowMyOrders(true)} className="btn-secondary" style={{ padding: '10px 14px', background: 'var(--glass-overlay)', color: 'var(--text-main)', border: '1px solid var(--border-glass)' }}>
             {t.order.myTables}
           </button>
           {isAdmin && (
@@ -336,7 +336,7 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
             value={selectedTable}
             onChange={(e) => setSelectedTable(e.target.value)}
             aria-label={t.order.table}
-            style={{ background: 'var(--border-glass)', border: '1px solid var(--border-glass)', color: 'var(--text-main)', padding: '10px 18px', borderRadius: '12px', fontSize: '1.02rem', fontWeight: 700, fontFamily: 'Outfit', outline: 'none' }}
+            style={{ background: 'var(--border-glass)', border: '1px solid var(--border-glass)', color: 'var(--text-main)', padding: '10px 18px', borderRadius: 0, fontSize: '1.02rem', fontWeight: 700, fontFamily: 'var(--font-mono)', outline: 'none' }}
           >
             {mode === 'EXPRESS'
               ? expressTables.map(table => <option key={table}>{table}</option>)
@@ -348,8 +348,9 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
 
           {['CASHIER', 'MANAGER', 'ADMIN', 'OWNER'].includes(session.role?.toUpperCase()) && (
             <select
+              defaultValue={document.documentElement.dataset.theme || 'light-default'}
               onChange={(e) => document.documentElement.setAttribute('data-theme', e.target.value)}
-              style={{ background: 'var(--border-glass)', border: '1px solid var(--border-glass)', color: 'var(--text-main)', padding: '10px 14px', borderRadius: '12px', fontSize: '0.9rem', outline: 'none' }}
+              style={{ background: 'var(--border-glass)', border: '1px solid var(--border-glass)', color: 'var(--text-main)', padding: '10px 14px', borderRadius: 0, fontSize: '0.9rem', outline: 'none' }}
               title={t.order.theme}
               aria-label={t.order.theme}
             >
@@ -359,7 +360,7 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
               <option value="light-warm">{t.order.themeWarm}</option>
             </select>
           )}
-          <button onClick={onLock} className="btn-secondary" style={{ padding: '10px 18px', background: 'rgba(var(--accent-error-rgb, 255, 77, 77), 0.15)', borderColor: 'rgba(var(--accent-error-rgb, 255, 77, 77), 0.4)', color: '#ff4d4d', fontWeight: 800 }}>
+          <button onClick={onLock} className="btn-secondary" style={{ padding: '10px 18px', background: 'rgba(var(--accent-error-rgb, 255, 77, 77), 0.08)', borderColor: 'rgba(var(--accent-error-rgb, 255, 77, 77), 0.4)', color: 'var(--accent-error)', fontWeight: 800 }}>
             <Lock size={16} /> {mode === 'EXPRESS' ? t.order.lockRegister : t.order.lockStation}
           </button>
         </div>
@@ -383,7 +384,7 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={t.order.search}
                 aria-label={t.order.search}
-                style={{ width: '100%', padding: '16px 16px 16px 48px', background: 'var(--glass-overlay)', border: '1px solid var(--border-glass)', borderRadius: '14px', color: 'var(--text-main)', fontSize: '1.05rem', outline: 'none' }}
+                style={{ width: '100%', padding: '16px 16px 16px 48px', background: 'var(--glass-overlay)', border: '1px solid var(--border-glass)', borderRadius: 0, color: 'var(--text-main)', fontSize: '1.05rem', outline: 'none' }}
               />
             </div>
 
@@ -394,12 +395,12 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
                   onClick={() => setSelectedCategory(cat)}
                   style={{
                     padding: '0 18px',
-                    borderRadius: '12px',
+                    borderRadius: 0,
                     border: 'none',
                     backgroundColor: selectedCategory === cat ? 'var(--accent-success)' : 'var(--glass-overlay)',
-                    color: selectedCategory === cat ? '#000' : 'var(--text-main)',
+                    color: selectedCategory === cat ? 'var(--on-success)' : 'var(--text-main)',
                     fontWeight: 800,
-                    fontFamily: 'Outfit',
+                    fontFamily: 'var(--font-mono)',
                     fontSize: '0.92rem',
                     cursor: 'pointer',
                     whiteSpace: 'nowrap',
@@ -438,8 +439,8 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
                 </span>
 
                 <span style={{ marginTop: '16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--accent-success)', fontFamily: 'Outfit' }}>{money(it.price)}</span>
-                  <span style={{ fontSize: '0.8rem', color: 'var(--text-main)', backgroundColor: 'var(--border-glass)', padding: '6px 12px', borderRadius: '8px', fontWeight: 700 }}>
+                  <span style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--accent-success)', fontFamily: 'var(--font-mono)' }}>{money(it.price)}</span>
+                  <span style={{ fontSize: '0.8rem', color: 'var(--text-main)', backgroundColor: 'var(--border-glass)', padding: '6px 12px', borderRadius: 0, fontWeight: 700 }}>
                     {t.order.addCustom}
                   </span>
                 </span>
@@ -448,7 +449,7 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
           </div>
         </div>
 
-        <div className="order-cart" style={{ width: '420px', backgroundColor: 'rgba(12,15,20,0.95)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', borderLeft: '1px solid var(--border-glass)' }}>
+        <div className="order-cart" style={{ width: '420px', backgroundColor: 'var(--nav-bg)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', borderLeft: '1px solid var(--border-glass)' }}>
           <div style={{ padding: '24px', borderBottom: '1px solid var(--border-glass)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
               <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: 800 }}>
@@ -459,7 +460,7 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
               </span>
             </div>
             <h2 style={{ fontSize: '1.7rem', color: 'var(--text-main)', marginBottom: '14px' }}>{selectedTable}</h2>
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem', color: '#ccc' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem', color: 'var(--text-muted)' }}>
               <span><strong>{format(t.order.itemsTotal, { count: cart.reduce((s, i) => s + i.qty, 0) })}</strong></span>
               <span style={{ color: 'var(--accent-success)', fontWeight: 700 }}>● {mode === 'EXPRESS' ? t.order.readySettle : t.order.readySend}</span>
             </div>
@@ -467,15 +468,15 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
 
           <div style={{ flex: 1, overflowY: 'auto', padding: '24px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
             {cart.map((item, idx) => (
-              <div key={idx} style={{ padding: '16px', backgroundColor: 'rgba(255,255,255,0.03)', border: '1px solid var(--glass-overlay-hover)', borderRadius: '14px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              <div key={idx} style={{ padding: '16px', backgroundColor: 'var(--glass-overlay)', border: '1px solid var(--glass-overlay-hover)', borderRadius: 0, display: 'flex', flexDirection: 'column', gap: '12px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                   <button type="button" onClick={() => setEditingCartItemIdx(idx)} aria-label={`${item.customName}: ${t.order.editNote}`} style={{ background: 'none', border: 'none', padding: 0, textAlign: 'left', fontWeight: 700, fontSize: '1.05rem', color: 'var(--text-main)', cursor: 'pointer', textDecoration: 'underline' }} title={t.order.editNote}>{item.customName}</button>
-                  <strong style={{ fontFamily: 'Outfit', fontSize: '1.15rem', color: 'var(--accent-success)' }}>{money((item.price * item.qty))}</strong>
+                  <strong style={{ fontFamily: 'var(--font-mono)', fontSize: '1.15rem', color: 'var(--accent-success)' }}>{money((item.price * item.qty))}</strong>
                 </div>
 
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{format(t.order.each, { price: money(item.price) })}</span>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px', background: 'var(--bg-input)', padding: '4px 8px', borderRadius: '10px', border: '1px solid rgba(255,255,255,0.1)' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px', background: 'var(--bg-input)', padding: '4px 8px', borderRadius: 0, border: '1px solid var(--border-glass)' }}>
                     <button type="button" aria-label={format(t.order.removeOne, { item: item.customName })} onClick={() => adjustQty(idx, -1)} style={{ background: 'transparent', border: 'none', color: 'var(--text-main)', cursor: 'pointer', minWidth: '44px', minHeight: '44px', display: 'grid', placeItems: 'center' }}>
                       <Minus size={16} />
                     </button>
@@ -495,7 +496,7 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
             )}
           </div>
 
-          <div style={{ padding: '28px', backgroundColor: '#07080c', borderTop: '1px solid var(--border-glass)' }}>
+          <div style={{ padding: '28px', backgroundColor: 'var(--bg-dark)', borderTop: '1px solid var(--border-glass)' }}>
             {tax > 0 && (
               <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--text-muted)', marginBottom: '8px' }}>
                 <span>{t.order.tax}</span>
@@ -504,7 +505,7 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
             )}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '20px' }}>
               <span style={{ color: 'var(--text-muted)', fontSize: '1.05rem' }}>{t.order.orderSum}</span>
-              <span style={{ fontSize: '2.6rem', fontWeight: 800, fontFamily: 'Outfit', color: 'var(--text-main)' }}>{money(cartTotal)}</span>
+              <span style={{ fontSize: '2.6rem', fontWeight: 800, fontFamily: 'var(--font-mono)', color: 'var(--text-main)' }}>{money(cartTotal)}</span>
             </div>
 
             {mode === 'EXPRESS' ? (
@@ -565,7 +566,7 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
             {!session.offline && (
               <div style={{ display: 'flex', gap: '8px', alignItems: 'center', marginBottom: '20px', textAlign: 'left' }}>
                 <label style={{ display: 'flex', gap: '8px', alignItems: 'center', flex: 1, color: 'var(--text-main)' }}>{t.order.tip}
-                  <input type="number" inputMode="decimal" min="0" step="any" value={tip} onChange={e => setTip(e.target.value)} style={{ flex: 1, minWidth: 0, minHeight: '48px', padding: '10px', borderRadius: '10px', border: '1px solid var(--border-glass)', background: 'var(--bg-input)', color: 'var(--text-main)' }} />
+                  <input type="number" inputMode="decimal" min="0" step="any" value={tip} onChange={e => setTip(e.target.value)} style={{ flex: 1, minWidth: 0, minHeight: '48px', padding: '10px', borderRadius: 0, border: '1px solid var(--border-glass)', background: 'var(--bg-input)', color: 'var(--text-main)' }} />
                 </label>
                 {[10, 15, 20].map(percent => (
                   <button key={percent} type="button" onClick={() => setTip((Math.round(cartTotal * percent) / 100).toFixed(2))} className="btn-secondary" style={{ minHeight: '48px', padding: '10px 12px' }}>{percent}%</button>
@@ -573,8 +574,8 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
               </div>
             )}
 
-            <div style={{ background: 'rgba(0,0,0,0.5)', padding: '20px', borderRadius: '16px', marginBottom: '24px', border: '1px solid var(--glass-overlay-hover)', textAlign: 'left' }}>
-              <span style={{ fontSize: '0.85rem', color: '#ccc', fontWeight: 700, display: 'block', marginBottom: '14px' }}>{t.order.cashCalc}</span>
+            <div style={{ background: 'var(--glass-overlay)', padding: '20px', borderRadius: 0, marginBottom: '24px', border: '1px solid var(--glass-overlay-hover)', textAlign: 'left' }}>
+              <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)', fontWeight: 700, display: 'block', marginBottom: '14px' }}>{t.order.cashCalc}</span>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '12px', marginBottom: '16px' }}>
                   {Array.from(new Set([
                     due,
@@ -588,7 +589,7 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
                     <button 
                       key={amt}
                       onClick={() => setCashTendered(amt)}
-                      style={{ padding: '14px', borderRadius: '12px', background: cashTendered === amt ? '#00cc52' : 'var(--border-glass)', border: '1px solid var(--border-glass)', color: cashTendered === amt ? '#000' : 'var(--text-main)', fontWeight: 800, fontSize: '1.3rem', fontFamily: 'Outfit', cursor: 'pointer', transition: '0.15s' }}
+                      style={{ padding: '14px', borderRadius: 0, background: cashTendered === amt ? '#00cc52' : 'var(--border-glass)', border: '1px solid var(--border-glass)', color: cashTendered === amt ? '#000' : 'var(--text-main)', fontWeight: 800, fontSize: '1.3rem', fontFamily: 'var(--font-mono)', cursor: 'pointer', transition: '0.15s' }}
                     >
                       {money(amt)}
                     </button>
@@ -596,9 +597,9 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
                 </div>
               
               {cashTendered !== null && (
-                <div style={{ padding: '12px', background: 'rgba(0, 255, 102, 0.1)', borderRadius: '12px', border: '1px solid rgba(0, 255, 102, 0.3)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <div style={{ padding: '12px', background: 'rgba(0, 255, 102, 0.1)', borderRadius: 0, border: '1px solid rgba(0, 255, 102, 0.3)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <span style={{ color: 'var(--accent-success)', fontWeight: 700 }}>{t.order.change}</span>
-                  <strong style={{ fontSize: '1.6rem', color: 'var(--accent-success)', fontFamily: 'Outfit' }}>
+                  <strong style={{ fontSize: '1.6rem', color: 'var(--accent-success)', fontFamily: 'var(--font-mono)' }}>
                     {money(Math.max(0, cashTendered - due))}
                   </strong>
                 </div>
@@ -653,15 +654,15 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
                   {t.order.noTables}
                 </div>
               ) : myOrders.map(order => (
-                <div key={order.id} style={{ background: 'var(--bg-input)', padding: '16px', borderRadius: '12px', border: '1px solid var(--border-glass)' }}>
+                <div key={order.id} style={{ background: 'var(--bg-input)', padding: '16px', borderRadius: 0, border: '1px solid var(--border-glass)' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
                     <strong style={{ fontSize: '1.2rem', color: 'var(--text-main)' }}>{shownName(order.table, t) || t.order.expressOrder}</strong>
-                    <span style={{ color: 'var(--accent-success)', fontSize: '1.1rem', fontWeight: 800, fontFamily: 'Outfit' }}>{money((order.total || 0))}</span>
+                    <span style={{ color: 'var(--accent-success)', fontSize: '1.1rem', fontWeight: 800, fontFamily: 'var(--font-mono)' }}>{money((order.total || 0))}</span>
                   </div>
                   <div style={{ color: 'var(--text-muted)', fontSize: '0.85rem', marginBottom: '12px' }}>
                     {format(t.order.orderStatus, { status: order.status, ticket: order.id.slice(0, 8) })}
                   </div>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '0.9rem', color: '#ccc' }}>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '0.9rem', color: 'var(--text-muted)' }}>
                     {(order.items || []).map((item: string, i: number) => (
                       <span key={i}>▪ {item}</span>
                     ))}

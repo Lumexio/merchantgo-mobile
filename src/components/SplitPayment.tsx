@@ -18,7 +18,7 @@ interface Props {
 }
 
 // ds-allow-hardcode:start -- same inline field values as the other Android dialogs; the app has no spacing tokens.
-const field = { padding: '10px', minHeight: '48px', minWidth: 0, borderRadius: '8px', border: '1px solid var(--border-glass)', background: 'var(--bg-input)', color: 'var(--text-main)' };
+const field = { padding: '10px', minHeight: '48px', minWidth: 0, borderRadius: 0, border: '1px solid var(--border-glass)', background: 'var(--bg-input)', color: 'var(--text-main)' };
 const hidden = { position: 'absolute' as const, width: '1px', height: '1px', overflow: 'hidden', clip: 'rect(0 0 0 0)' };
 const cents = (value: string) => Math.round((Number(value) || 0) * 100);
 

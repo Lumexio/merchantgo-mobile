@@ -44,7 +44,7 @@ export function BranchSwitcher({ session, onChange }: { session: MerchantSession
       aria-label={t.order.location}
       value={localStorage.getItem(BRANCH_KEY) || session.branch_id || ''}
       onChange={event => pick(event.target.value)}
-      style={{ background: 'var(--border-glass)', border: '1px solid var(--border-glass)', color: 'var(--text-main)', padding: '10px 14px', minHeight: '48px', borderRadius: '12px', fontSize: '0.95rem' }}
+      style={{ background: 'var(--border-glass)', border: '1px solid var(--border-glass)', color: 'var(--text-main)', padding: '10px 14px', minHeight: '48px', borderRadius: 0, fontSize: '0.95rem' }}
     >
       {branches.map(branch => <option key={branchKey(branch)} value={branchKey(branch)}>{shownName(branch.name, t)}</option>)}
     </select>

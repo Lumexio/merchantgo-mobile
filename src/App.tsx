@@ -69,18 +69,18 @@ export default function App() {
 
   if (isFirstLaunch) {
     return (
-      <main style={{ minHeight: '100vh', backgroundColor: '#0a0c10', color: 'var(--text-main)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <div style={{ background: 'rgba(24, 25, 33, 0.75)', padding: '40px', borderRadius: '16px', border: '1px solid var(--border-glass)', width: '100%', maxWidth: '400px', textAlign: 'center' }}>
-          <h1 style={{ fontSize: '2rem', marginBottom: '8px', color: 'var(--primary-pos, var(--primary))' }}>MerchantGo</h1>
-          <p style={{ color: '#9496a3', marginBottom: '32px' }}>{t.start.tagline}</p>
-          <LanguageSelect style={{ marginBottom: '20px', minHeight: '48px', padding: '10px 12px', borderRadius: '10px', background: 'var(--glass-overlay)', color: 'var(--text-main)', border: '1px solid var(--border-glass)' }} />
+      <main style={{ minHeight: '100vh', backgroundColor: 'var(--bg-dark)', color: 'var(--text-main)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <div className="glass-tablet" style={{ padding: '40px', width: '100%', maxWidth: '400px', textAlign: 'center' }}>
+          <h1 style={{ fontSize: '2rem', marginBottom: '8px', color: 'var(--text-main)' }}>MerchantGo</h1>
+          <p style={{ color: 'var(--text-muted)', marginBottom: '32px' }}>{t.start.tagline}</p>
+          <LanguageSelect style={{ marginBottom: '20px', minHeight: '48px', padding: '10px 12px', borderRadius: 0, background: 'var(--glass-overlay)', color: 'var(--text-main)', border: '1px solid var(--border-glass)' }} />
           
           {!isSettingUpOffline ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
               {authError && <p style={{ color: 'var(--accent-error)' }}>{authError}</p>}
-              <input type="email" autoComplete="email" placeholder={t.start.ownerEmail} aria-label={t.start.ownerEmail} value={email} onChange={event => setEmail(event.target.value)} style={{ padding: '12px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.1)', background: 'var(--bg-input)', color: 'var(--text-main)' }} />
-              <input type="password" autoComplete="current-password" placeholder={t.start.password} aria-label={t.start.password} value={password} onChange={event => setPassword(event.target.value)} style={{ padding: '12px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.1)', background: 'var(--bg-input)', color: 'var(--text-main)' }} />
-              <button style={{ padding: '14px', borderRadius: '8px', border: 'none', background: 'var(--accent-success)', color: '#000', fontWeight: 600 }} onClick={async () => {
+              <input type="email" autoComplete="email" placeholder={t.start.ownerEmail} aria-label={t.start.ownerEmail} value={email} onChange={event => setEmail(event.target.value)} style={{ padding: '12px', borderRadius: 0, border: '1px solid var(--border-glass)', background: 'var(--bg-input)', color: 'var(--text-main)' }} />
+              <input type="password" autoComplete="current-password" placeholder={t.start.password} aria-label={t.start.password} value={password} onChange={event => setPassword(event.target.value)} style={{ padding: '12px', borderRadius: 0, border: '1px solid var(--border-glass)', background: 'var(--bg-input)', color: 'var(--text-main)' }} />
+              <button className="btn-staff" style={{ padding: '14px', fontWeight: 600 }} onClick={async () => {
                 try {
                   setAuthError('');
                   setSession(await loginMerchantGoAccount(email, password));
@@ -91,24 +91,24 @@ export default function App() {
               }}>
                 {t.start.signIn}
               </button>
-              <button style={{ padding: '14px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.1)', background: 'var(--bg-input)', color: 'var(--text-main)' }} onClick={() => setIsFirstLaunch(false)}>
+              <button className="btn-secondary" style={{ padding: '14px' }} onClick={() => setIsFirstLaunch(false)}>
                 {t.start.sharedPin}
               </button>
-              <div style={{ height: '1px', background: 'rgba(255,255,255,0.1)', margin: '8px 0' }} />
-              <button style={{ padding: '14px', borderRadius: '8px', border: '1px solid var(--border-glass)', background: 'transparent', color: 'var(--text-main)', fontWeight: 600, cursor: 'pointer' }} onClick={() => setIsSettingUpOffline(true)}>
+              <div style={{ height: '1px', background: 'var(--border-glass)', margin: '8px 0' }} />
+              <button className="btn-secondary" style={{ padding: '14px' }} onClick={() => setIsSettingUpOffline(true)}>
                 {t.start.continueOffline}
               </button>
             </div>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
               <h2 style={{ fontSize: '1.2rem', marginBottom: '8px' }}>{t.start.createAdmin}</h2>
-              <input type="text" placeholder={t.start.adminName} aria-label={t.start.adminName} value={localAdminName} onChange={e => setLocalAdminName(e.target.value)} style={{ padding: '12px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.1)', background: 'var(--bg-input)', color: 'var(--text-main)' }} />
-              <select value={localMode} onChange={event => setLocalMode(event.target.value as LocalMode)} style={{ padding: '12px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.1)', background: '#14171e', color: 'var(--text-main)' }}>
+              <input type="text" placeholder={t.start.adminName} aria-label={t.start.adminName} value={localAdminName} onChange={e => setLocalAdminName(e.target.value)} style={{ padding: '12px', borderRadius: 0, border: '1px solid var(--border-glass)', background: 'var(--bg-input)', color: 'var(--text-main)' }} />
+              <select value={localMode} onChange={event => setLocalMode(event.target.value as LocalMode)} style={{ padding: '12px', borderRadius: 0, border: '1px solid var(--border-glass)', background: 'var(--bg-input)', color: 'var(--text-main)' }}>
                 <option value="SOLO_FOOD_TRUCK">{t.start.soloFoodTruck}</option>
                 <option value="MULTI_STATION_BAR">{t.start.multiStation}</option>
               </select>
-              <input type="password" inputMode="numeric" placeholder={t.start.adminPin} aria-label={t.start.adminPin} value={localAdminPin} onChange={event => setLocalAdminPin(event.target.value.replace(/\D/g, '').slice(0, 4))} style={{ padding: '12px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.1)', background: 'var(--bg-input)', color: 'var(--text-main)' }} />
-              <button style={{ padding: '14px', borderRadius: '8px', border: 'none', background: 'var(--accent-success)', color: '#000', fontWeight: 600, marginTop: '8px', cursor: 'pointer' }} onClick={async () => {
+              <input type="password" inputMode="numeric" placeholder={t.start.adminPin} aria-label={t.start.adminPin} value={localAdminPin} onChange={event => setLocalAdminPin(event.target.value.replace(/\D/g, '').slice(0, 4))} style={{ padding: '12px', borderRadius: 0, border: '1px solid var(--border-glass)', background: 'var(--bg-input)', color: 'var(--text-main)' }} />
+              <button className="btn-staff" style={{ padding: '14px', fontWeight: 600, marginTop: '8px', cursor: 'pointer' }} onClick={async () => {
                 try {
                   setAuthError('');
                   setSession(await createLocalAdmin(localAdminName, localAdminPin, localMode));
@@ -127,7 +127,7 @@ export default function App() {
   }
 
   return (
-    <div style={{ minHeight: '100vh', backgroundColor: '#0a0c10', color: 'var(--text-main)' }}>
+    <div style={{ minHeight: '100vh', backgroundColor: 'var(--bg-dark)', color: 'var(--text-main)' }}>
       {!session ? (
         <PinKeypad onAuthenticate={setSession} />
       ) : (

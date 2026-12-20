@@ -62,7 +62,7 @@ export function ShiftControl({ offline, onLock, onShiftChange }: ShiftControlPro
 
   return (
     <>
-      <button onClick={() => setOpen(true)} className="btn-secondary" style={{ padding: '10px 14px', color: shift ? 'var(--accent-success)' : '#ffb800' }}>
+      <button onClick={() => setOpen(true)} className="btn-secondary" style={{ padding: '10px 14px', color: shift ? 'var(--accent-success)' : 'var(--accent-warning)' }}>
         {shift ? <UserCheck size={16} /> : <Clock3 size={16} />}
         {shift ? format(t.shift.button, { name: shift.staffName }) : t.shift.start}
       </button>
@@ -82,11 +82,11 @@ export function ShiftControl({ offline, onLock, onShiftChange }: ShiftControlPro
                 onKeyDown={event => event.key === 'Enter' && start()}
                 placeholder={t.shift.pin}
                 aria-label={t.shift.pin}
-                style={{ width: '100%', padding: '14px', borderRadius: '10px', background: 'rgba(0,0,0,.4)', border: '1px solid var(--border-glass)', color: 'var(--text-main)', marginBottom: '12px' }}
+                style={{ width: '100%', padding: '14px', borderRadius: 0, background: 'var(--bg-input)', border: '1px solid var(--border-glass)', color: 'var(--text-main)', marginBottom: '12px' }}
               />
             )}
             {shift && (
-              <div style={{ marginBottom: '20px', background: 'var(--bg-input)', padding: '16px', borderRadius: '8px' }}>
+              <div style={{ marginBottom: '20px', background: 'var(--bg-input)', padding: '16px', borderRadius: 0 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '12px' }}>
                   <span>{t.shift.totalSales}</span>
                   <span style={{ color: 'var(--accent-success)', fontWeight: 'bold' }}>{money(getLocalShiftStats().totalSales)}</span>
@@ -101,7 +101,7 @@ export function ShiftControl({ offline, onLock, onShiftChange }: ShiftControlPro
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                         <span style={{ textDecoration: order.status === 'REFUNDED' ? 'line-through' : 'none' }}>{money(order.total)}</span>
                         {order.status !== 'REFUNDED' && (
-                          <button onClick={async () => { if (await ask(t.shift.voidConfirm, { danger: true })) { refundLocalOrder(order.id); setOpen(false); setTimeout(() => setOpen(true), 10); } }} className="btn-secondary" style={{ padding: '4px 8px', fontSize: '0.7rem', color: '#ff4444' }}>{t.shift.void}</button>
+                          <button onClick={async () => { if (await ask(t.shift.voidConfirm, { danger: true })) { refundLocalOrder(order.id); setOpen(false); setTimeout(() => setOpen(true), 10); } }} className="btn-secondary" style={{ padding: '4px 8px', fontSize: '0.7rem', color: 'var(--accent-error)' }}>{t.shift.void}</button>
                         )}
                       </div>
                     </div>
