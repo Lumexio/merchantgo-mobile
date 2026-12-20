@@ -143,8 +143,8 @@ export function AdminSettings({ operator, onClose }: Props) {
 
 const inputStyle = {
   padding: '12px',
-  borderRadius: '8px',
-  border: '1px solid rgba(255,255,255,.1)',
-  background: 'rgba(0,0,0,.35)',
+  borderRadius: 0,
+  border: '1px solid var(--border-glass)',
+  background: 'var(--bg-input)',
   color: 'var(--text-main)',
 };

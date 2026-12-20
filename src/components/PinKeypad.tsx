@@ -51,14 +51,14 @@ export const PinKeypad: React.FC<PinKeypadProps> = ({ onAuthenticate }) => {
   };
 
   return (
-    <main style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px', background: 'radial-gradient(circle at center, #151a24 0%, #0a0c10 100%)' }}>
-      <div className="glass-tablet" style={{ maxWidth: '460px', width: '100%', padding: '48px 36px', textAlign: 'center', boxShadow: '0 25px 50px -12px rgba(0,0,0,0.7)' }}>
-        <div style={{ width: '64px', height: '64px', borderRadius: '20px', background: 'linear-gradient(135deg, var(--accent-success), #008033)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 20px', color: '#000', boxShadow: '0 8px 25px rgba(0, 255, 102, 0.3)' }}>
+    <main style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px', background: 'var(--bg-dark)' }}>
+      <div className="glass-tablet" style={{ maxWidth: '460px', width: '100%', padding: '48px 36px', textAlign: 'center', boxShadow: '6px 6px 0 var(--shadow-ink)' }}>
+        <div style={{ width: '64px', height: '64px', borderRadius: 0, background: 'linear-gradient(135deg, var(--accent-success), #008033)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 20px', color: '#000', boxShadow: '4px 4px 0 var(--shadow-ink)', border: '2px solid var(--outline)' }}>
           <Lock size={32} />
         </div>
 
         <h1 style={{ fontSize: '2.2rem', marginBottom: '8px', color: 'var(--text-main)' }}>{t.pin.title}</h1>
-        <LanguageSelect style={{ marginBottom: '16px', minHeight: '48px', padding: '10px 12px', borderRadius: '10px', background: 'var(--glass-overlay)', color: 'var(--text-main)', border: '1px solid var(--border-glass)' }} />
+        <LanguageSelect style={{ marginBottom: '16px', minHeight: '48px', padding: '10px 12px', borderRadius: 0, background: 'var(--glass-overlay)', color: 'var(--text-main)', border: '1px solid var(--border-glass)' }} />
         <p style={{ color: 'var(--text-muted)', fontSize: '0.95rem', marginBottom: '28px' }}>
           {t.pin.body}
         </p>
@@ -78,10 +78,10 @@ export const PinKeypad: React.FC<PinKeypadProps> = ({ onAuthenticate }) => {
               style={{
                 width: '22px',
                 height: '22px',
-                borderRadius: '999px',
-                border: '2px solid rgba(255,255,255,0.2)',
+                borderRadius: 0,
+                border: '2px solid var(--outline)',
                 backgroundColor: idx < pin.length ? '#00b368' : 'transparent',
-                boxShadow: idx < pin.length ? '0 0 12px rgba(0, 179, 104, 0.8)' : 'none',
+                boxShadow: 'none',
                 transition: 'all 0.15s'
               }}
             />
@@ -89,7 +89,7 @@ export const PinKeypad: React.FC<PinKeypadProps> = ({ onAuthenticate }) => {
         </div>
 
         {error && (
-          <div role="alert" style={{ color: '#ff4d4d', fontSize: '0.9rem', fontWeight: 700, marginBottom: '20px', backgroundColor: 'rgba(var(--accent-error-rgb, 255, 77, 77), 0.1)', padding: '8px', borderRadius: '8px' }}>
+          <div role="alert" style={{ color: 'var(--accent-error)', fontSize: '0.9rem', fontWeight: 700, marginBottom: '20px', backgroundColor: 'rgba(var(--accent-error-rgb, 255, 77, 77), 0.1)', padding: '8px', borderRadius: 0 }}>
             <span aria-hidden="true">⚠</span> {error}
           </div>
         )}
@@ -101,13 +101,13 @@ export const PinKeypad: React.FC<PinKeypadProps> = ({ onAuthenticate }) => {
               onClick={() => handlePress(num)}
               style={{
                 height: '70px',
-                borderRadius: '16px',
+                borderRadius: 0,
                 background: 'var(--glass-overlay)',
                 border: '1px solid var(--border-glass)',
                 color: 'var(--text-main)',
                 fontSize: '1.6rem',
                 fontWeight: 800,
-                fontFamily: 'Outfit',
+                fontFamily: 'var(--font-mono)',
                 cursor: 'pointer',
                 transition: '0.1s',
                 display: 'flex',
@@ -118,13 +118,13 @@ export const PinKeypad: React.FC<PinKeypadProps> = ({ onAuthenticate }) => {
               {num}
             </button>
           ))}
-          <button onClick={() => setPin('')} style={{ height: '70px', borderRadius: '16px', background: 'transparent', border: 'none', color: 'var(--text-muted)', fontSize: '0.85rem', fontWeight: 700, textTransform: 'uppercase', cursor: 'pointer' }}>
+          <button onClick={() => setPin('')} style={{ height: '70px', borderRadius: 0, background: 'transparent', border: 'none', color: 'var(--text-muted)', fontSize: '0.85rem', fontWeight: 700, textTransform: 'uppercase', cursor: 'pointer' }}>
             {t.pin.clear}
           </button>
-          <button onClick={() => handlePress('0')} style={{ height: '70px', borderRadius: '16px', background: 'var(--glass-overlay)', border: '1px solid var(--border-glass)', color: 'var(--text-main)', fontSize: '1.6rem', fontWeight: 800, fontFamily: 'Outfit', cursor: 'pointer' }}>
+          <button onClick={() => handlePress('0')} style={{ height: '70px', borderRadius: 0, background: 'var(--glass-overlay)', border: '1px solid var(--border-glass)', color: 'var(--text-main)', fontSize: '1.6rem', fontWeight: 800, fontFamily: 'var(--font-mono)', cursor: 'pointer' }}>
             0
           </button>
-          <button onClick={handleDelete} aria-label={t.pin.delete} style={{ height: '70px', borderRadius: '16px', background: 'rgba(255,255,255,0.03)', border: '1px solid var(--border-glass)', color: 'var(--text-main)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <button onClick={handleDelete} aria-label={t.pin.delete} style={{ height: '70px', borderRadius: 0, background: 'var(--glass-overlay)', border: '1px solid var(--border-glass)', color: 'var(--text-main)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <Delete size={24} color="var(--text-muted)" />
           </button>
         </div>

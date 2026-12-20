@@ -16,7 +16,7 @@ interface Props {
 }
 
 // ds-allow-hardcode:start -- same inline values as the start screen fields; the Android app has no spacing tokens.
-const fieldStyle = { padding: '12px', minHeight: '48px', borderRadius: '8px', border: '1px solid var(--border-glass)', background: 'var(--bg-input)', color: 'var(--text-main)' };
+const fieldStyle = { padding: '12px', minHeight: '48px', borderRadius: 0, border: '1px solid var(--border-glass)', background: 'var(--bg-input)', color: 'var(--text-main)' };
 
 /** First run of an offline register: its currency and first menu items. Cloud restaurants set up in the web app. */
 export function SetupWizard({ session, onCatalogChange }: Props) {

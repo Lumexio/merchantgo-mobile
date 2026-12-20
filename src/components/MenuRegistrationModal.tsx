@@ -61,8 +61,8 @@ export function MenuRegistrationModal({ onClose, onCatalogChange }: Props) {
           <div style={{ marginTop: '20px' }}>
             <h3 style={{ marginBottom: '10px' }}>{t.menuReg.catalog}</h3>
             {menuItems.map(item => (
-              <div key={item.id} style={{ display: 'flex', justifyContent: 'space-between', gap: '12px', padding: '10px', background: 'rgba(255,255,255,.04)', borderRadius: '8px', marginBottom: '6px' }}>
-                <span>{item.name} · {item.category} · {money(item.price)} {item.type === 'INGREDIENT' && <span style={{color: '#ffb800'}}>{t.menuReg.ingredientTag}</span>}</span>
+              <div key={item.id} style={{ display: 'flex', justifyContent: 'space-between', gap: '12px', padding: '10px', background: 'var(--glass-overlay)', borderRadius: 0, marginBottom: '6px' }}>
+                <span>{item.name} · {item.category} · {money(item.price)} {item.type === 'INGREDIENT' && <span style={{color: 'var(--accent-warning)'}}>{t.menuReg.ingredientTag}</span>}</span>
                 <button onClick={() => updateMenu(removeLocalMenuItem(item.id))} className="btn-secondary">{t.menuReg.remove}</button>
               </div>
             ))}
@@ -74,8 +74,8 @@ export function MenuRegistrationModal({ onClose, onCatalogChange }: Props) {
 
 const inputStyle = {
   padding: '12px',
-  borderRadius: '8px',
-  border: '1px solid rgba(255,255,255,.1)',
-  background: 'rgba(0,0,0,.35)',
+  borderRadius: 0,
+  border: '1px solid var(--border-glass)',
+  background: 'var(--bg-input)',
   color: 'var(--text-main)',
 };
