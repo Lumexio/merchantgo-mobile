@@ -3,7 +3,7 @@ import { money } from '../money';
 import React, { useState } from 'react';
 import { X } from 'lucide-react';
 import type { ChosenOption, OptionGroup } from '../api/cloudClient';
-import { Dialog } from './ui';
+import { Button, Dialog, Field } from './ui';
 
 interface ModifierModalProps {
   item: any;
@@ -45,7 +45,7 @@ export const ModifierModal: React.FC<ModifierModalProps> = ({ item, onClose, onC
 
   return (
     <Dialog onClose={onClose} aria-label={t.note.title} className="glass-tablet" style={{ width: '100%', maxWidth: '580px', padding: '36px', position: 'relative', border: '1px solid var(--border-glass)' }}>
-        <button onClick={onClose} aria-label={t.note.close} style={{ position: 'absolute', top: '24px', right: '24px', background: 'var(--glass-overlay-hover)', border: 'none', borderRadius: 0, width: '42px', height: '42px', color: 'var(--text-main)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <button type="button" onClick={onClose} aria-label={t.note.close} className="ui-icon ui-icon-filled" style={{ position: 'absolute', top: '24px', right: '24px' }}>
           <X size={22} />
         </button>
 
@@ -69,14 +69,9 @@ export const ModifierModal: React.FC<ModifierModalProps> = ({ item, onClose, onC
           </fieldset>
         ))}
 
-        <label style={{ fontSize: '0.85rem', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700, display: 'block', marginBottom: '14px' }}>
-          {t.note.label}
-          <input
-            type="text" value={note} maxLength={80}
-            onChange={event => setNote(event.target.value)}
-            style={{ display: 'block', width: '100%', marginTop: '10px', minHeight: '48px', padding: '12px 16px', borderRadius: 0, border: '1px solid var(--border-glass)', background: 'var(--glass-overlay)', color: 'var(--text-main)', fontSize: '1.05rem', textTransform: 'none' }}
-          />
-        </label>
+        <div style={{ marginBottom: '14px' }}>
+          <Field label={t.note.label} type="text" value={note} maxLength={80} onChange={event => setNote(event.target.value)} />
+        </div>
 
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: '20px', borderTop: '1px solid var(--border-glass)' }}>
           <div>
@@ -84,9 +79,9 @@ export const ModifierModal: React.FC<ModifierModalProps> = ({ item, onClose, onC
             <strong style={{ fontSize: '2.2rem', fontFamily: 'var(--font-mono)', color: 'var(--text-main)' }}>{money(price)}</strong>
           </div>
           
-          <button onClick={handleAdd} disabled={missing} className="btn-staff" style={{ padding: '16px 36px', fontSize: '1.15rem', opacity: missing ? 0.5 : 1 }}>
+          <Button size="lg" onClick={handleAdd} disabled={missing}>
             {t.note.save}
-          </button>
+          </Button>
         </div>
     </Dialog>
   );

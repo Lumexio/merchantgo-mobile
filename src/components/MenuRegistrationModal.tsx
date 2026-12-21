@@ -3,7 +3,7 @@ import { money } from '../money';
 import { useState } from 'react';
 import { addLocalMenuItem, getLocalCatalog, removeLocalMenuItem } from '../localPos';
 import type { LocalMenuItem } from '../localPos';
-import { Dialog } from './ui';
+import { Button, Dialog, Field } from './ui';
 
 interface Props {
   onClose: () => void;
@@ -31,21 +31,21 @@ export function MenuRegistrationModal({ onClose, onCatalogChange }: Props) {
             <h2>{isIngredient ? t.menuReg.titleIngredient : t.menuReg.titleItem}</h2>
             <p style={{ color: 'var(--text-muted)' }}>{t.menuReg.body}</p>
           </div>
-          <button onClick={onClose} className="btn-secondary">{t.menuReg.close}</button>
+          <Button variant="secondary" onClick={onClose}>{t.menuReg.close}</Button>
         </div>
 
         <section style={{ display: 'grid', gap: '10px', marginBottom: '24px' }}>
           <div style={{ display: 'flex', gap: '10px', marginBottom: '8px' }}>
-            <button onClick={() => setIsIngredient(false)} className={!isIngredient ? 'btn-staff' : 'btn-secondary'} style={{ flex: 1, padding: '10px' }}>{t.menuReg.item}</button>
-            <button onClick={() => setIsIngredient(true)} className={isIngredient ? 'btn-staff' : 'btn-secondary'} style={{ flex: 1, padding: '10px' }}>{t.menuReg.ingredient}</button>
+            <Button variant={!isIngredient ? 'primary' : 'secondary'} size="sm" aria-pressed={!isIngredient} onClick={() => setIsIngredient(false)} style={{ flex: 1 }}>{t.menuReg.item}</Button>
+            <Button variant={isIngredient ? 'primary' : 'secondary'} size="sm" aria-pressed={isIngredient} onClick={() => setIsIngredient(true)} style={{ flex: 1 }}>{t.menuReg.ingredient}</Button>
           </div>
 
-          <input value={itemName} onChange={event => setItemName(event.target.value)} placeholder={isIngredient ? t.menuReg.ingredientName : t.menuReg.itemName} aria-label={isIngredient ? t.menuReg.ingredientName : t.menuReg.itemName} style={inputStyle} />
+          <Field label={isIngredient ? t.menuReg.ingredientName : t.menuReg.itemName} value={itemName} onChange={event => setItemName(event.target.value)} />
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
-            <input value={itemCategory} onChange={event => setItemCategory(event.target.value)} placeholder={t.menuReg.category} aria-label={t.menuReg.category} style={inputStyle} />
-            <input type="number" min="0" step="0.01" value={itemPrice} onChange={event => setItemPrice(event.target.value)} placeholder={isIngredient ? t.menuReg.cost : t.menuReg.price} aria-label={isIngredient ? t.menuReg.cost : t.menuReg.price} style={inputStyle} />
+            <Field label={t.menuReg.category} value={itemCategory} onChange={event => setItemCategory(event.target.value)} />
+            <Field label={isIngredient ? t.menuReg.cost : t.menuReg.price} type="number" inputMode="decimal" min="0" step="0.01" value={itemPrice} onChange={event => setItemPrice(event.target.value)} />
           </div>
-          <button onClick={() => {
+          <Button onClick={() => {
             try {
               // ponytail: Minimal implementation using type flag instead of complex relational joins.
               updateMenu(addLocalMenuItem(itemName, itemCategory, Number(itemPrice) || 0, isIngredient ? 'INGREDIENT' : 'ITEM'));
@@ -55,7 +55,7 @@ export function MenuRegistrationModal({ onClose, onCatalogChange }: Props) {
             } catch (error) {
               setStatus(error instanceof Error ? error.message : t.menuReg.saveFailed);
             }
-          }} className="btn-staff" style={{ padding: '12px' }}>{isIngredient ? t.menuReg.addIngredient : t.menuReg.addItem}</button>
+          }}>{isIngredient ? t.menuReg.addIngredient : t.menuReg.addItem}</Button>
           {status && <p style={{ color: 'var(--accent-success)' }}>{status}</p>}
 
           <div style={{ marginTop: '20px' }}>
@@ -63,7 +63,7 @@ export function MenuRegistrationModal({ onClose, onCatalogChange }: Props) {
             {menuItems.map(item => (
               <div key={item.id} style={{ display: 'flex', justifyContent: 'space-between', gap: '12px', padding: '10px', background: 'var(--glass-overlay)', borderRadius: 0, marginBottom: '6px' }}>
                 <span>{item.name} · {item.category} · {money(item.price)} {item.type === 'INGREDIENT' && <span style={{color: 'var(--accent-warning)'}}>{t.menuReg.ingredientTag}</span>}</span>
-                <button onClick={() => updateMenu(removeLocalMenuItem(item.id))} className="btn-secondary">{t.menuReg.remove}</button>
+                <Button variant="secondary" size="sm" onClick={() => updateMenu(removeLocalMenuItem(item.id))}>{t.menuReg.remove}</Button>
               </div>
             ))}
           </div>
@@ -71,11 +71,3 @@ export function MenuRegistrationModal({ onClose, onCatalogChange }: Props) {
     </Dialog>
   );
 }
-
-const inputStyle = {
-  padding: '12px',
-  borderRadius: 0,
-  border: '1px solid var(--border-glass)',
-  background: 'var(--bg-input)',
-  color: 'var(--text-main)',
-};

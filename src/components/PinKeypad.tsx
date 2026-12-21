@@ -98,33 +98,20 @@ export const PinKeypad: React.FC<PinKeypadProps> = ({ onAuthenticate }) => {
           {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((num) => (
             <button
               key={num}
+              type="button"
               onClick={() => handlePress(num)}
-              style={{
-                height: '70px',
-                borderRadius: 0,
-                background: 'var(--glass-overlay)',
-                border: '1px solid var(--border-glass)',
-                color: 'var(--text-main)',
-                fontSize: '1.6rem',
-                fontWeight: 800,
-                fontFamily: 'var(--font-mono)',
-                cursor: 'pointer',
-                transition: '0.1s',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center'
-              }}
+              className="ui-key"
             >
               {num}
             </button>
           ))}
-          <button onClick={() => setPin('')} style={{ height: '70px', borderRadius: 0, background: 'transparent', border: 'none', color: 'var(--text-muted)', fontSize: '0.85rem', fontWeight: 700, textTransform: 'uppercase', cursor: 'pointer' }}>
+          <button type="button" onClick={() => setPin('')} className="ui-key ui-key-text">
             {t.pin.clear}
           </button>
-          <button onClick={() => handlePress('0')} style={{ height: '70px', borderRadius: 0, background: 'var(--glass-overlay)', border: '1px solid var(--border-glass)', color: 'var(--text-main)', fontSize: '1.6rem', fontWeight: 800, fontFamily: 'var(--font-mono)', cursor: 'pointer' }}>
+          <button type="button" onClick={() => handlePress('0')} className="ui-key">
             0
           </button>
-          <button onClick={handleDelete} aria-label={t.pin.delete} style={{ height: '70px', borderRadius: 0, background: 'var(--glass-overlay)', border: '1px solid var(--border-glass)', color: 'var(--text-main)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <button type="button" onClick={handleDelete} aria-label={t.pin.delete} className="ui-key">
             <Delete size={24} color="var(--text-muted)" />
           </button>
         </div>

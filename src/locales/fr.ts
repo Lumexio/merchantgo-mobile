@@ -16,6 +16,7 @@ const fr: Strings = {
     soloFoodTruck: 'Food truck solo',
     multiStation: 'Restaurant / bar multi-postes',
     adminPin: 'PIN employé à 4 chiffres',
+    businessType: 'Type d’activité',
     setupFailed: 'Échec de la configuration locale',
     initRegister: 'Initialiser la caisse locale',
     updatePrompt: 'Mise à jour disponible ! La version {version} est prête. La télécharger maintenant ?',

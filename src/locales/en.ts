@@ -14,6 +14,7 @@ const en = {
     soloFoodTruck: 'Solo Food Truck',
     multiStation: 'Multi-station Restaurant / Bar',
     adminPin: '4-digit staff PIN',
+    businessType: 'Business type',
     setupFailed: 'Local setup failed',
     initRegister: 'Initialize Local Register',
     updatePrompt: 'Update available! Version {version} is ready. Download now?',

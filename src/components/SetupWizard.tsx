@@ -5,7 +5,7 @@ import { COMMON_CURRENCIES, setCurrency } from '../money';
 import { addLocalMenuItem, getLocalCatalog, setLocalBusinessName } from '../localPos';
 import type { LocalMenuItem } from '../localPos';
 import type { MerchantSession } from '../api/cloudClient';
-import { Dialog } from './ui';
+import { Button, Dialog, Field } from './ui';
 
 const DONE_KEY = 'merchantgo.setup_done';
 const EMPTY_ITEMS = [{ name: '', price: '' }, { name: '', price: '' }, { name: '', price: '' }];
@@ -16,8 +16,6 @@ interface Props {
 }
 
 // ds-allow-hardcode:start -- same inline values as the start screen fields; the Android app has no spacing tokens.
-const fieldStyle = { padding: '12px', minHeight: '48px', borderRadius: 0, border: '1px solid var(--border-glass)', background: 'var(--bg-input)', color: 'var(--text-main)' };
-
 /** First run of an offline register: its currency and first menu items. Cloud restaurants set up in the web app. */
 export function SetupWizard({ session, onCatalogChange }: Props) {
   const { t, lang } = useI18n();
@@ -64,12 +62,10 @@ export function SetupWizard({ session, onCatalogChange }: Props) {
           <h2 id="setup-title" style={{ margin: '0 0 6px' }}>{t.setup.title}</h2>
           <p style={{ margin: 0, color: 'var(--text-muted)' }}>{t.setup.intro}</p>
         </div>
-        <label style={{ display: 'grid', gap: '6px' }}>{t.setup.businessName}
-          <input value={business} maxLength={120} onChange={e => setBusiness(e.target.value)} style={fieldStyle} />
-        </label>
+        <Field label={t.setup.businessName} value={business} maxLength={120} onChange={e => setBusiness(e.target.value)} />
         <label style={{ display: 'grid', gap: '6px' }}>{t.setup.currency}
           {/* ds-allow-native-select: the Android app has no custom select; the start screen uses native ones too */}
-          <select value={currency} onChange={e => setCode(e.target.value)} style={fieldStyle}>
+          <select value={currency} onChange={e => setCode(e.target.value)} className="ui-input">
             {[...new Set([currency, ...COMMON_CURRENCIES])].map(code => <option key={code} value={code}>{code} · {names.of(code)}</option>)}
           </select>
         </label>
@@ -77,15 +73,15 @@ export function SetupWizard({ session, onCatalogChange }: Props) {
           <legend style={{ fontWeight: 700, marginBottom: '8px' }}>{t.setup.items}</legend>
           {items.map((item, index) => (
             <div key={index} style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '8px' }}>
-              <input aria-label={`${t.setup.itemName} ${index + 1}`} placeholder={t.setup.itemName} value={item.name} maxLength={120} onChange={e => setItem(index, 'name', e.target.value)} style={fieldStyle} />
-              <input aria-label={`${t.setup.price} ${index + 1}`} placeholder={t.setup.price} type="number" inputMode="decimal" min="0" step="any" value={item.price} onChange={e => setItem(index, 'price', e.target.value)} style={fieldStyle} />
+              <input aria-label={`${t.setup.itemName} ${index + 1}`} placeholder={t.setup.itemName} value={item.name} maxLength={120} onChange={e => setItem(index, 'name', e.target.value)} className="ui-input" />
+              <input aria-label={`${t.setup.price} ${index + 1}`} placeholder={t.setup.price} type="number" inputMode="decimal" min="0" step="any" value={item.price} onChange={e => setItem(index, 'price', e.target.value)} className="ui-input" />
             </div>
           ))}
         </fieldset>
         {error && <p role="alert" style={{ margin: 0, color: 'var(--accent-error)' }}>{error}</p>}
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px', flexWrap: 'wrap' }}>
-          <button type="button" className="btn-secondary" onClick={close} style={{ padding: '12px 18px', minHeight: '48px' }}>{t.setup.skip}</button>
-          <button type="submit" className="btn-staff" style={{ padding: '12px 18px', minHeight: '48px' }}>{t.setup.finish}</button>
+          <Button variant="secondary" onClick={close}>{t.setup.skip}</Button>
+          <Button type="submit">{t.setup.finish}</Button>
         </div>
     </Dialog>
   );
