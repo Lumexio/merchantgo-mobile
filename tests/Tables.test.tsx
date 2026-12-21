@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { act } from 'react';
+import { readFileSync } from 'node:fs';
 import { createRoot } from 'react-dom/client';
 import { OrderBuilderScreen } from '../src/screens/OrderBuilderScreen';
 import type { MerchantSession } from '../src/api/cloudClient';
@@ -36,7 +37,9 @@ describe('restaurant tables', () => {
     // UI review 05: the active "Table Service" toggle had light text on green (2.48:1). It now uses the action pair,
     // which Theme.test.ts holds to 4.5:1 or more in every theme.
     const toggle = [...view.querySelectorAll('button')].find(b => b.textContent?.includes('Table'))!;
-    expect([toggle.style.background, toggle.style.color]).toEqual(['var(--action)', 'var(--on-action)']);
+    expect(toggle.className).toBe('ui-tab');
+    expect(toggle.getAttribute('aria-pressed')).toBe('true');
+    expect(readFileSync('src/index.css', 'utf8')).toMatch(/\.ui-tab\[aria-pressed='true'\]\s*\{\s*background:\s*var\(--action\);\s*color:\s*var\(--on-action\)/);
   });
 
   it('starts in express mode and points to the web app when no tables are set', async () => {

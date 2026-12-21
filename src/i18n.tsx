@@ -41,10 +41,10 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
 // Without a provider (tests, server rendering) the saved or browser language is used and cannot change.
 export const useI18n = (): I18nValue => useContext(I18nContext) || { t: strings(), lang: currentLang(), setLang: () => {} };
 
-export function LanguageSelect({ style }: { style?: React.CSSProperties }) {
+export function LanguageSelect({ className, style }: { className?: string; style?: React.CSSProperties }) {
   const { t, lang, setLang } = useI18n();
   return (
-    <select aria-label={t.start.language} value={lang} onChange={event => setLang(event.target.value)} style={style}>
+    <select aria-label={t.start.language} value={lang} onChange={event => setLang(event.target.value)} className={className} style={style}>
       {LANGUAGES.map(([code, label]) => <option key={code} value={code}>{label}</option>)}
     </select>
   );

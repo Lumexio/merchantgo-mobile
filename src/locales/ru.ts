@@ -16,6 +16,7 @@ const ru: Strings = {
     soloFoodTruck: 'Фудтрак (один)',
     multiStation: 'Ресторан / бар с несколькими станциями',
     adminPin: 'PIN сотрудника из 4 цифр',
+    businessType: 'Тип бизнеса',
     setupFailed: 'Не удалось настроить кассу',
     initRegister: 'Настроить локальную кассу',
     updatePrompt: 'Доступно обновление! Версия {version} готова. Скачать сейчас?',

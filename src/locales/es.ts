@@ -16,6 +16,7 @@ const es: Strings = {
     soloFoodTruck: 'Food Truck individual',
     multiStation: 'Restaurante / bar con varias estaciones',
     adminPin: 'PIN de empleado de 4 dígitos',
+    businessType: 'Tipo de negocio',
     setupFailed: 'No se pudo configurar la caja local',
     initRegister: 'Inicializar caja local',
     updatePrompt: '¡Hay una actualización! La versión {version} está lista. ¿Descargarla ahora?',

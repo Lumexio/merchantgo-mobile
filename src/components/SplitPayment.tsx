@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { useI18n } from '../i18n';
 import { money } from '../money';
-import { Dialog } from './ui';
+import { Button, Dialog } from './ui';
 
 export interface PaymentPart {
   method: 'CASH' | 'CARD';
@@ -18,7 +18,6 @@ interface Props {
 }
 
 // ds-allow-hardcode:start -- same inline field values as the other Android dialogs; the app has no spacing tokens.
-const field = { padding: '10px', minHeight: '48px', minWidth: 0, borderRadius: 0, border: '1px solid var(--border-glass)', background: 'var(--bg-input)', color: 'var(--text-main)' };
 const hidden = { position: 'absolute' as const, width: '1px', height: '1px', overflow: 'hidden', clip: 'rect(0 0 0 0)' };
 const cents = (value: string) => Math.round((Number(value) || 0) * 100);
 
@@ -63,23 +62,23 @@ export function SplitPayment({ title, total, onPay, onClose }: Props) {
             <legend style={hidden}>{t.split.part} {index + 1}</legend>
             <div role="radiogroup" aria-label={`${t.split.method} ${index + 1}`} style={{ display: 'flex', gap: '4px' }}>
               {([['CASH', t.split.cash], ['CARD', t.split.card]] as const).map(([method, label]) => (
-                <button key={method} type="button" role="radio" aria-checked={part.method === method} onClick={() => setPart(index, 'method', method)} className={part.method === method ? 'btn-staff' : 'btn-secondary'} style={{ padding: '10px 12px', minHeight: '48px' }}>{label}</button>
+                <Button key={method} variant={part.method === method ? 'primary' : 'secondary'} size="sm" role="radio" aria-checked={part.method === method} onClick={() => setPart(index, 'method', method)}>{label}</Button>
               ))}
             </div>
-            <input aria-label={`${t.split.amount} ${index + 1}`} placeholder={t.split.amount} type="number" inputMode="decimal" min="0" step="any" value={part.amount} onChange={e => setPart(index, 'amount', e.target.value)} style={field} />
-            <input aria-label={`${t.split.tip} ${index + 1}`} placeholder={t.split.tip} type="number" inputMode="decimal" min="0" step="any" value={part.tip} onChange={e => setPart(index, 'tip', e.target.value)} style={field} />
-            <button type="button" aria-label={`${t.split.remove} ${index + 1}`} disabled={parts.length <= 2} onClick={() => setParts(current => current.filter((_, i) => i !== index))} className="btn-secondary" style={{ padding: '10px 14px', minHeight: '48px', opacity: parts.length <= 2 ? 0.4 : 1 }}>×</button>
+            <input aria-label={`${t.split.amount} ${index + 1}`} placeholder={t.split.amount} type="number" inputMode="decimal" min="0" step="any" value={part.amount} onChange={e => setPart(index, 'amount', e.target.value)} className="ui-input" />
+            <input aria-label={`${t.split.tip} ${index + 1}`} placeholder={t.split.tip} type="number" inputMode="decimal" min="0" step="any" value={part.tip} onChange={e => setPart(index, 'tip', e.target.value)} className="ui-input" />
+            <Button variant="secondary" size="sm" aria-label={`${t.split.remove} ${index + 1}`} disabled={parts.length <= 2} onClick={() => setParts(current => current.filter((_, i) => i !== index))}>×</Button>
           </fieldset>
         ))}
         <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
-          <button type="button" className="btn-secondary" disabled={parts.length >= 10} onClick={() => setParts(current => [...current, { method: 'CARD', amount: '', tip: '' }])} style={{ padding: '10px 14px', minHeight: '48px' }}>{t.split.addPart}</button>
-          <button type="button" className="btn-secondary" onClick={splitEvenly} style={{ padding: '10px 14px', minHeight: '48px' }}>{t.split.evenly}</button>
+          <Button variant="secondary" size="sm" disabled={parts.length >= 10} onClick={() => setParts(current => [...current, { method: 'CARD', amount: '', tip: '' }])}>{t.split.addPart}</Button>
+          <Button variant="secondary" size="sm" onClick={splitEvenly}>{t.split.evenly}</Button>
         </div>
         <div aria-live="polite" style={{ fontWeight: 700, color: left === 0 ? 'var(--accent-success)' : 'var(--text-main)' }}>{t.split.left}: {money(left)}</div>
         {error && <p role="alert" style={{ margin: 0, color: 'var(--accent-error)' }}>{error}</p>}
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px', flexWrap: 'wrap' }}>
-          <button type="button" className="btn-secondary" onClick={onClose} style={{ padding: '12px 18px', minHeight: '48px' }}>{t.split.cancel}</button>
-          <button type="submit" className="btn-staff" disabled={!ready || saving} style={{ padding: '12px 18px', minHeight: '48px', opacity: ready ? 1 : 0.5 }}>{t.split.pay}</button>
+          <Button variant="secondary" onClick={onClose}>{t.split.cancel}</Button>
+          <Button type="submit" disabled={!ready || saving}>{t.split.pay}</Button>
         </div>
     </Dialog>
   );

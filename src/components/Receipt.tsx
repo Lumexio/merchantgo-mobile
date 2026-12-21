@@ -1,7 +1,7 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import { useI18n } from '../i18n';
 import { money } from '../money';
-import { Dialog } from './ui';
+import { Button, Dialog } from './ui';
 
 export interface ReceiptOrder {
   id: string;
@@ -68,8 +68,8 @@ export function Receipt({ order, settings, onClose }: { order: ReceiptOrder; set
           <div style={{ textAlign: 'center' }}>{t.receipt.thanks}</div>
         </div>
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px', flexWrap: 'wrap' }}>
-          <button type="button" className="btn-secondary" onClick={onClose} style={{ padding: '12px 18px', minHeight: '48px' }}>{t.receipt.close}</button>
-          <button type="button" className="btn-staff" onClick={() => { printReceipt().catch(() => null); }} style={{ padding: '12px 18px', minHeight: '48px' }}>{t.receipt.print}</button>
+          <Button variant="secondary" onClick={onClose}>{t.receipt.close}</Button>
+          <Button onClick={() => { printReceipt().catch(() => null); }}>{t.receipt.print}</Button>
         </div>
     </Dialog>
   );
