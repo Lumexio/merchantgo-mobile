@@ -136,7 +136,7 @@ function TerminalDialog({ job, t, onDone }: { job: Job; t: Strings; onDone: (res
 }
 
 /** Which Point terminal this register uses; shown when the restaurant connected Mercado Pago and has a terminal ready. */
-export function TerminalPicker({ token, style }: { token: string; style?: React.CSSProperties }) {
+export function TerminalPicker({ token }: { token: string }) {
   const { t } = useI18n();
   const [terminals, setTerminals] = useState<string[]>([]);
   const [value, setValue] = useState(() => localStorage.getItem(TERMINAL_KEY) || '');
@@ -159,7 +159,7 @@ export function TerminalPicker({ token, style }: { token: string; style?: React.
     <label style={{ display: 'grid', gap: 'var(--space-2)' }}>
       {t.terminal.picker}
       {/* ds-allow-native-select: same native select as the terminal app picker above it */}
-      <select value={value} onChange={event => choose(event.target.value)} style={style}>
+      <select value={value} onChange={event => choose(event.target.value)} className="ui-input">
         <option value="">{t.terminal.byHand}</option>
         {[...new Set([...terminals, ...(value ? [value] : [])])].map(id => <option key={id} value={id}>{id}</option>)}
       </select>

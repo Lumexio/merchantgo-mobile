@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Clock3, LogOut, UserCheck } from 'lucide-react';
 import { addLocalStaff, closeLocalShift, getLocalMode, getLocalShift, startLocalShift, getLocalShiftStats, listSettledLocalOrders, refundLocalOrder } from '../localPos';
 import type { LocalShift } from '../localPos';
-import { Dialog, ask, askText, notify } from './ui';
+import { Button, Dialog, Field, ask, askText, notify } from './ui';
 
 interface ShiftControlProps {
   offline?: boolean;
@@ -62,10 +62,10 @@ export function ShiftControl({ offline, onLock, onShiftChange }: ShiftControlPro
 
   return (
     <>
-      <button onClick={() => setOpen(true)} className="btn-secondary" style={{ padding: '10px 14px', color: shift ? 'var(--accent-success)' : 'var(--accent-warning)' }}>
+      <Button variant="secondary" size="sm" onClick={() => setOpen(true)} style={{ color: shift ? 'var(--accent-success)' : 'var(--accent-warning)' }}>
         {shift ? <UserCheck size={16} /> : <Clock3 size={16} />}
         {shift ? format(t.shift.button, { name: shift.staffName }) : t.shift.start}
-      </button>
+      </Button>
       {open && (
         <Dialog onClose={() => setOpen(false)} aria-label={shift ? t.shift.active : t.shift.start} className="glass-tablet" style={{ width: '100%', maxWidth: '420px', padding: '32px' }}>
             <h2 style={{ marginBottom: '8px' }}>{shift ? t.shift.active : t.shift.start}</h2>
@@ -73,17 +73,17 @@ export function ShiftControl({ offline, onLock, onShiftChange }: ShiftControlPro
               {shift ? format(t.shift.started, { time: new Date(shift.openedAt).toLocaleString(lang) }) : t.shift.enterPin}
             </p>
             {!shift && (
-              <input
-                autoFocus
-                type="password"
-                inputMode="numeric"
-                value={pin}
-                onChange={event => setPin(event.target.value.replace(/\D/g, '').slice(0, 8))}
-                onKeyDown={event => event.key === 'Enter' && start()}
-                placeholder={t.shift.pin}
-                aria-label={t.shift.pin}
-                style={{ width: '100%', padding: '14px', borderRadius: 0, background: 'var(--bg-input)', border: '1px solid var(--border-glass)', color: 'var(--text-main)', marginBottom: '12px' }}
-              />
+              <div style={{ marginBottom: '12px' }}>
+                <Field
+                  label={t.shift.pin}
+                  data-autofocus=""
+                  type="password"
+                  inputMode="numeric"
+                  value={pin}
+                  onChange={event => setPin(event.target.value.replace(/\D/g, '').slice(0, 8))}
+                  onKeyDown={event => event.key === 'Enter' && start()}
+                />
+              </div>
             )}
             {shift && (
               <div style={{ marginBottom: '20px', background: 'var(--bg-input)', padding: '16px', borderRadius: 0 }}>
@@ -101,7 +101,7 @@ export function ShiftControl({ offline, onLock, onShiftChange }: ShiftControlPro
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                         <span style={{ textDecoration: order.status === 'REFUNDED' ? 'line-through' : 'none' }}>{money(order.total)}</span>
                         {order.status !== 'REFUNDED' && (
-                          <button onClick={async () => { if (await ask(t.shift.voidConfirm, { danger: true })) { refundLocalOrder(order.id); setOpen(false); setTimeout(() => setOpen(true), 10); } }} className="btn-secondary" style={{ padding: '4px 8px', fontSize: '0.7rem', color: 'var(--accent-error)' }}>{t.shift.void}</button>
+                          <Button variant="danger" size="sm" onClick={async () => { if (await ask(t.shift.voidConfirm, { danger: true })) { refundLocalOrder(order.id); setOpen(false); setTimeout(() => setOpen(true), 10); } }}>{t.shift.void}</Button>
                         )}
                       </div>
                     </div>
@@ -111,19 +111,19 @@ export function ShiftControl({ offline, onLock, onShiftChange }: ShiftControlPro
             )}
             {error && <p style={{ color: 'var(--accent-error)', marginBottom: '12px' }}>{error}</p>}
             <div style={{ display: 'flex', gap: '10px' }}>
-              <button onClick={() => { setOpen(false); setError(''); }} className="btn-secondary" style={{ flex: 1, padding: '12px' }}>{t.shift.cancel}</button>
+              <Button variant="secondary" onClick={() => { setOpen(false); setError(''); }} style={{ flex: 1 }}>{t.shift.cancel}</Button>
               {shift ? (
-                <button onClick={close} className="btn-secondary" style={{ flex: 2, padding: '12px', color: 'var(--accent-error)' }}>
+                <Button variant="danger" onClick={close} style={{ flex: 2 }}>
                   <LogOut size={16} /> {t.shift.end}
-                </button>
+                </Button>
               ) : (
-                <button onClick={start} className="btn-staff" style={{ flex: 2, padding: '12px' }}>{t.shift.startButton}</button>
+                <Button onClick={start} style={{ flex: 2 }}>{t.shift.startButton}</Button>
               )}
             </div>
             {getLocalMode() === 'MULTI_STATION_BAR' && (
-              <button onClick={addCrew} className="btn-secondary" style={{ width: '100%', padding: '10px', marginTop: '10px' }}>
+              <Button variant="secondary" block onClick={addCrew} style={{ marginTop: '10px' }}>
                 {t.shift.addCrew}
-              </button>
+              </Button>
             )}
         </Dialog>
       )}
