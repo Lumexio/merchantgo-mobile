@@ -27,7 +27,7 @@ describe('Android copy (UI review 15 to 22)', () => {
     expect(cloud.textContent).not.toContain('checked on this device');
 
     document.body.innerHTML = '';
-    await createLocalAdmin('Owner', '5678', 'SOLO_FOOD_TRUCK');
+    await createLocalAdmin('Owner', '5826', 'SOLO_FOOD_TRUCK');
     const offline = await render(<PinKeypad onAuthenticate={vi.fn()} />);
     expect(offline.textContent).toContain('checked on this device');
   });

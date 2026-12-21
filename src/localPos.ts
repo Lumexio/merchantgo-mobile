@@ -183,8 +183,15 @@ function sessionFor(staff: LocalStaff, local: LocalConfig): MerchantSession {
   };
 }
 
+// The same rule as the server's staff PINs: no digit four times, no straight run (1234, 9876), no year 1900 to 2099.
+function isGuessablePin(pin: string): boolean {
+  const steps = [1, 2, 3].map(index => Number(pin[index]) - Number(pin[index - 1]));
+  return /^(\d)\1{3}$/.test(pin) || steps.every(step => step === 1) || steps.every(step => step === -1) || /^(19|20)\d\d$/.test(pin);
+}
+
 function assertPin(pin: string) {
   if (!/^\d{4}$/.test(pin)) throw new Error(strings().errors.pinFormat);
+  if (isGuessablePin(pin)) throw new Error(strings().errors.pinGuessable);
 }
 
 function mergeCollection<T extends Revisioned>(

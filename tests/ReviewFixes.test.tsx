@@ -45,42 +45,48 @@ afterEach(() => vi.restoreAllMocks());
 
 describe('local PINs', () => {
   it('stores a salted slow hash, never the plain SHA-256 of the PIN', async () => {
-    await createLocalAdmin('Ana', '1234');
+    await createLocalAdmin('Ana', '4731');
     const config = JSON.parse(localStorage.getItem(CONFIG_KEY)!);
     expect(config.pinSalt).toMatch(/^[0-9a-f]{32}$/);
     expect(config.staff[0].pinHash).toMatch(/^pbkdf2\$[0-9a-f]{64}$/);
-    await expect(authenticateLocalPin('1234')).resolves.toMatchObject({ name: 'Ana' });
+    await expect(authenticateLocalPin('4731')).resolves.toMatchObject({ name: 'Ana' });
+  });
+
+  it('refuses PINs people guess first', async () => {
+    for (const pin of ['1111', '0000', '1234', '9876', '1987', '2024']) {
+      await expect(createLocalAdmin('Ana', pin)).rejects.toThrow('harder to guess');
+    }
   });
 
   it('accepts a PIN saved by an older version and upgrades its hash', async () => {
-    await createLocalAdmin('Ana', '1234');
+    await createLocalAdmin('Ana', '4731');
     const config = JSON.parse(localStorage.getItem(CONFIG_KEY)!);
-    const legacy = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('1234'))), b => b.toString(16).padStart(2, '0')).join('');
+    const legacy = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('4731'))), b => b.toString(16).padStart(2, '0')).join('');
     delete config.pinSalt;
     config.staff[0].pinHash = legacy;
     localStorage.setItem(CONFIG_KEY, JSON.stringify(config));
 
-    await expect(authenticateLocalPin('1234')).resolves.toMatchObject({ name: 'Ana' });
+    await expect(authenticateLocalPin('4731')).resolves.toMatchObject({ name: 'Ana' });
     const upgraded = JSON.parse(localStorage.getItem(CONFIG_KEY)!);
     expect(upgraded.staff[0].pinHash).toMatch(/^pbkdf2\$/);
     expect(upgraded.pinSalt).toBeTruthy();
-    await expect(authenticateLocalPin('1234')).resolves.toMatchObject({ name: 'Ana' });
+    await expect(authenticateLocalPin('4731')).resolves.toMatchObject({ name: 'Ana' });
   });
 
   it('locks the keypad after 5 wrong PINs, even for the right one, until the wait ends', async () => {
-    await createLocalAdmin('Ana', '1234');
+    await createLocalAdmin('Ana', '4731');
     const now = Date.now();
     vi.spyOn(Date, 'now').mockReturnValue(now);
     for (let i = 0; i < 5; i++) await expect(authenticateLocalPin('9999')).rejects.toThrow('Invalid local staff PIN');
-    await expect(authenticateLocalPin('1234')).rejects.toThrow('Try again in 30 seconds');
+    await expect(authenticateLocalPin('4731')).rejects.toThrow('Try again in 30 seconds');
 
     vi.spyOn(Date, 'now').mockReturnValue(now + 30_001);
     await expect(authenticateLocalPin('9999')).rejects.toThrow('Invalid local staff PIN');
     // The 6th miss doubles the wait.
-    await expect(authenticateLocalPin('1234')).rejects.toThrow('Try again in 60 seconds');
+    await expect(authenticateLocalPin('4731')).rejects.toThrow('Try again in 60 seconds');
 
     vi.spyOn(Date, 'now').mockReturnValue(now + 30_001 + 60_001);
-    await expect(authenticateLocalPin('1234')).resolves.toMatchObject({ name: 'Ana' });
+    await expect(authenticateLocalPin('4731')).resolves.toMatchObject({ name: 'Ana' });
     expect(localStorage.getItem('merchantgo.mobile.local.pin-lock')).toBeNull();
   });
 });
