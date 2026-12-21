@@ -205,6 +205,7 @@ const en = {
     soloOnlyAdmin: 'Solo Food Truck mode uses the admin as its only operator',
     pinTaken: 'That PIN is already assigned',
     invalidPin: 'Invalid local staff PIN',
+    pinLocked: 'Too many wrong PINs. Try again in {seconds} seconds.',
     closeShiftFirst: '{name} must close the current shift first',
     startShiftOrders: 'Start a staff shift before recording orders',
     startShiftZ: 'Start a staff shift before generating a Z-report',

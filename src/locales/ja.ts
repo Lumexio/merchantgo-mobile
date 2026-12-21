@@ -207,6 +207,7 @@ const ja: Strings = {
     soloOnlyAdmin: '個人フードトラックのモードでは、管理者だけが操作できます',
     pinTaken: 'そのPINはすでに使われています',
     invalidPin: 'スタッフPINが正しくありません',
+    pinLocked: 'PINの入力ミスが多すぎます。{seconds}秒後にもう一度お試しください。',
     closeShiftFirst: '先に{name}が現在のシフトを締める必要があります',
     startShiftOrders: '注文を記録する前にシフトを開始してください',
     startShiftZ: 'Zレポートを作成する前にシフトを開始してください',
