@@ -63,10 +63,12 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
   useEffect(() => {
     localStorage.setItem(cartKey, JSON.stringify(cart));
   }, [cart, cartKey]);
-  // A card the terminal approved whose sale the server then refused: a retry for the same amount reuses it instead of charging again.
-  const [approvedCharge, setApprovedCharge] = useState<{ id: string; amount: number } | null>(null);
+  // A card the terminal approved whose sale the server then refused: a retry of that same cart and amount reuses it
+  // instead of charging again. The cart is the sale, so a different sale with the same total never uses it.
+  const sale = JSON.stringify(cart);
+  const [approvedCharge, setApprovedCharge] = useState<{ id: string; amount: number; sale: string } | null>(null);
   // The same for split sales: card parts already approved on the terminal but not yet recorded.
-  const [splitCharges, setSplitCharges] = useState<Charge[]>([]);
+  const [splitCharges, setSplitCharges] = useState<{ sale: string; charges: Charge[] }>({ sale: '', charges: [] });
   
   const [activeItemForMod, setActiveItemForMod] = useState<any | null>(null);
   const [editingCartItemIdx, setEditingCartItemIdx] = useState<number | null>(null);
@@ -242,8 +244,11 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
   // Split sales are recorded by the server; errors reach the split dialog, which stays open to retry.
   const handleSplitSettle = async (parts: PaymentPart[]) => {
     // A Point terminal on this register charges each card part first; giving up part way leaves charges to refund.
-    const paid = await payCardParts({ token: session.offline ? undefined : session.token, payments: parts, approved: splitCharges });
-    setSplitCharges(paid.charges);
+    // Charges from a different cart cannot pay this one; they need a refund.
+    const earlier = splitCharges.sale === sale ? splitCharges.charges : [];
+    if (splitCharges.sale !== sale && splitCharges.charges.length) notify(format(t.terminal.charged, { amounts: splitCharges.charges.map(charge => money(charge.amount)).join(', ') }), 'error');
+    const paid = await payCardParts({ token: session.offline ? undefined : session.token, payments: parts, approved: earlier });
+    setSplitCharges({ sale, charges: paid.charges });
     const charged = format(t.terminal.charged, { amounts: paid.charges.map(charge => money(charge.amount)).join(', ') });
     if (!paid.payments) {
       if (paid.charges.length) notify(charged, 'error');
@@ -260,7 +265,7 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
     // A charge from an earlier try that no part matched any more (the split changed) is paid but in no sale.
     const leftover = paid.charges.filter(charge => !payments.some(part => part.terminal_charge_id === charge.id));
     if (leftover.length) notify(format(t.terminal.charged, { amounts: leftover.map(charge => money(charge.amount)).join(', ') }), 'error');
-    setSplitCharges([]);
+    setSplitCharges({ sale: '', charges: [] });
     setSplitting(false);
     setShowExpressPayModal(false);
     setCashTendered(null);
@@ -273,10 +278,10 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
     setSubmitting(true);
     let terminalChargeId: string | undefined;
     try {
-      if (paymentMethod === 'CARD' && !session.offline && usesTerminal(session.token) && approvedCharge?.amount === due) {
+      if (paymentMethod === 'CARD' && !session.offline && usesTerminal(session.token) && approvedCharge?.amount === due && approvedCharge.sale === sale) {
         terminalChargeId = approvedCharge.id;
       } else if (paymentMethod === 'CARD' && !session.offline && usesTerminal(session.token)) {
-        // The total changed since an earlier approved charge, so that one cannot be reused and needs a refund.
+        // The cart or total changed since an earlier approved charge, so that one cannot be reused and needs a refund.
         if (approvedCharge) notify(format(t.terminal.charged, { amounts: money(approvedCharge.amount) }), 'error');
         // A Point terminal on this register takes the card; the sale is recorded only once it is approved.
         const card = await payByCard({ token: session.token, amount: due });
@@ -285,7 +290,7 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
           return;
         }
         terminalChargeId = card.terminalChargeId;
-        if (terminalChargeId) setApprovedCharge({ id: terminalChargeId, amount: due });
+        if (terminalChargeId) setApprovedCharge({ id: terminalChargeId, amount: due, sale });
       } else if (paymentMethod === 'CARD') {
         const provider = localStorage.getItem('terminal_provider');
         if (provider === 'MERCADOPAGO') {

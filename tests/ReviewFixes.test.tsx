@@ -134,6 +134,33 @@ describe('order screen after review', () => {
     expect(view.querySelector('.receipt-print')).not.toBeNull();
   });
 
+  it('never pays a different cart with the same total using an earlier approved charge', async () => {
+    const fetchMock = vi.fn(async (url: string) => {
+      if (String(url).endsWith('/orders/settle')) return { ok: false, status: 409, json: async () => ({ message: 'Prices changed.' }) } as Response;
+      const json = String(url).endsWith('/tenant/menu-items')
+        ? { items: [{ $id: 'm1', name: 'Latte', category: 'Coffee', price: 20 }, { $id: 'm2', name: 'Mocha', category: 'Coffee', price: 20 }] }
+        : { orders: [] };
+      return { ok: true, json: async () => json } as Response;
+    });
+    globalThis.fetch = fetchMock as unknown as typeof fetch;
+    const view = await render(<OrderBuilderScreen session={session('cass')} onLock={vi.fn()} />);
+    const add = async (name: string) => {
+      await act(async () => { [...view.querySelectorAll<HTMLButtonElement>('button.glass-tablet')].find(tile => tile.textContent!.includes(name))!.click(); });
+      await act(async () => { button(view, 'Save').click(); });
+    };
+
+    await add('Latte');
+    await act(async () => { button(view, 'Pay & Settle').click(); });
+    await act(async () => { button(view, 'Manual Card').click(); });
+    expect(payByCard).toHaveBeenCalledTimes(1);
+
+    // The cashier gives up on that sale and rings up a different item at the same price.
+    await act(async () => { view.querySelector<HTMLButtonElement>('button[aria-label="Remove one Latte"]')!.click(); });
+    await add('Mocha');
+    await act(async () => { button(view, 'Manual Card').click(); });
+    expect(payByCard).toHaveBeenCalledTimes(2);
+  });
+
   it('hands the approved split card back on retry, so it is reused and not charged twice', async () => {
     let refuse = true;
     const fetchMock = menu(body => (refuse
