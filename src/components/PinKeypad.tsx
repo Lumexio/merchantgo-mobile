@@ -53,7 +53,7 @@ export const PinKeypad: React.FC<PinKeypadProps> = ({ onAuthenticate }) => {
   return (
     <main style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px', background: 'var(--bg-dark)' }}>
       <div className="glass-tablet" style={{ maxWidth: '460px', width: '100%', padding: '48px 36px', textAlign: 'center', boxShadow: '6px 6px 0 var(--shadow-ink)' }}>
-        <div style={{ width: '64px', height: '64px', borderRadius: 0, background: 'linear-gradient(135deg, var(--accent-success), #008033)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 20px', color: '#000', boxShadow: '4px 4px 0 var(--shadow-ink)', border: '2px solid var(--outline)' }}>
+        <div style={{ width: '64px', height: '64px', borderRadius: 0, background: 'var(--action)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 20px', color: 'var(--on-action)', boxShadow: '4px 4px 0 var(--shadow-ink)', border: '2px solid var(--outline)' }}>
           <Lock size={32} />
         </div>
 
@@ -80,7 +80,7 @@ export const PinKeypad: React.FC<PinKeypadProps> = ({ onAuthenticate }) => {
                 height: '22px',
                 borderRadius: 0,
                 border: '2px solid var(--outline)',
-                backgroundColor: idx < pin.length ? '#00b368' : 'transparent',
+                backgroundColor: idx < pin.length ? 'var(--primary)' : 'transparent',
                 boxShadow: 'none',
                 transition: 'all 0.15s'
               }}

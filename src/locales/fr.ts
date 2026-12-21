@@ -207,6 +207,7 @@ const fr: Strings = {
     soloOnlyAdmin: "En mode food truck solo, l'administrateur est le seul opérateur",
     pinTaken: 'Ce PIN est déjà attribué',
     invalidPin: 'PIN employé local incorrect',
+    pinLocked: 'Trop de PIN incorrects. Réessayez dans {seconds} secondes.',
     closeShiftFirst: "{name} doit d'abord clôturer le service en cours",
     startShiftOrders: "Démarrez un service avant d'enregistrer des commandes",
     startShiftZ: 'Démarrez un service avant de générer un rapport Z',

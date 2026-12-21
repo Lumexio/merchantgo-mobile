@@ -49,7 +49,7 @@ export const ModifierModal: React.FC<ModifierModalProps> = ({ item, onClose, onC
           <X size={22} />
         </button>
 
-        <span style={{ fontSize: '0.8rem', textTransform: 'uppercase', color: '#00b368', fontWeight: 800, display: 'block', marginBottom: '6px' }}>
+        <span style={{ fontSize: '0.8rem', textTransform: 'uppercase', color: 'var(--primary)', fontWeight: 800, display: 'block', marginBottom: '6px' }}>
           {t.note.title}
         </span>
         <h2 style={{ fontSize: '2.2rem', marginBottom: '10px', color: 'var(--text-main)' }}>{item.name}</h2>

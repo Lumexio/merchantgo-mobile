@@ -28,25 +28,30 @@ export async function payByCard({ token, amount, confirmMessage }: { token?: str
   return new Promise(resolve => show({ token, terminalId, amount: cents(amount), resolve }));
 }
 
+export type Charge = { id: string; amount: number };
+
 /**
  * The card parts of a split, charged one after another. Returns the parts carrying their charges, or `payments: null`
- * with the amounts already charged when the cashier gives up part way (those need a refund in Mercado Pago).
+ * when the cashier gives up part way. `charges` lists every approved card either way: until a sale records them they
+ * need a refund, so the caller passes them back as `approved` on a retry and a part of the same amount reuses one.
  */
 export async function payCardParts<P extends { method: 'CASH' | 'CARD'; amount: number; tip?: number }>(
-  { token, payments }: { token?: string; payments: P[] },
-): Promise<{ payments: (P & { terminal_charge_id?: string })[] | null; charged: number[] }> {
-  if (!usesTerminal(token)) return { payments, charged: [] };
-  const charged: number[] = [];
+  { token, payments, approved = [] }: { token?: string; payments: P[]; approved?: Charge[] },
+): Promise<{ payments: (P & { terminal_charge_id?: string })[] | null; charges: Charge[] }> {
+  if (!usesTerminal(token)) return { payments, charges: [] };
+  const unused = [...approved];
+  const charges: Charge[] = [];
   const result: (P & { terminal_charge_id?: string })[] = [];
   for (const part of payments) {
     if (part.method !== 'CARD') { result.push(part); continue; }
     const amount = cents(part.amount + (part.tip || 0));
-    const paid = await payByCard({ token, amount });
-    if (!paid.ok) return { payments: null, charged };
-    charged.push(amount);
-    result.push({ ...part, terminal_charge_id: paid.terminalChargeId });
+    const reuse = unused.findIndex(charge => charge.amount === amount);
+    const charge = reuse >= 0 ? unused.splice(reuse, 1)[0] : await payByCard({ token, amount }).then(paid => (paid.ok && paid.terminalChargeId ? { id: paid.terminalChargeId, amount } : null));
+    if (!charge) return { payments: null, charges: [...charges, ...unused] };
+    charges.push(charge);
+    result.push({ ...part, terminal_charge_id: charge.id });
   }
-  return { payments: result, charged };
+  return { payments: result, charges: [...charges, ...unused] };
 }
 
 /** Mounted once next to the UI host: shows the terminal while a customer pays. */

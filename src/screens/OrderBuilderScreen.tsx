@@ -16,9 +16,12 @@ import { SplitPayment } from '../components/SplitPayment';
 import { BranchSwitcher } from '../components/BranchSwitcher';
 import { Dialog, ask, notify } from '../components/ui';
 import { payByCard, payCardParts, usesTerminal } from '../components/TerminalPayment';
+import type { Charge } from '../components/TerminalPayment';
 import type { PaymentPart } from '../components/SplitPayment';
 import { getLocalBusinessName, getLocalCatalog, getLocalShift, isSoloBusiness, recordLocalOrder, listLocalOrders } from '../localPos';
 import type { LocalMenuItem } from '../localPos';
+
+export const CART_BACKUP_KEY = 'merchantgo_mobile_cart_backup';
 
 interface OrderBuilderProps {
   session: MerchantSession;
@@ -46,17 +49,24 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedTable, setSelectedTable] = useState(isSoloModeInit || !diningTables.length ? expressTables[0] : diningTables[0]);
   
+  // Each staff member gets their own saved cart, so the next person to unlock never sees (or charges) someone else's.
+  const cartKey = `${CART_BACKUP_KEY}:${session.id}`;
   const [cart, setCart] = useState<any[]>(() => {
+    localStorage.removeItem(CART_BACKUP_KEY); // the old copy shared by every staff member
     try {
-      const saved = localStorage.getItem('merchantgo_mobile_cart_backup');
+      const saved = localStorage.getItem(cartKey);
       return saved ? JSON.parse(saved) : [];
     } catch { return []; }
   });
   
   // ponytail: Auto-save cart to prevent loss on accidental refresh
   useEffect(() => {
-    localStorage.setItem('merchantgo_mobile_cart_backup', JSON.stringify(cart));
-  }, [cart]);
+    localStorage.setItem(cartKey, JSON.stringify(cart));
+  }, [cart, cartKey]);
+  // A card the terminal approved whose sale the server then refused: a retry for the same amount reuses it instead of charging again.
+  const [approvedCharge, setApprovedCharge] = useState<{ id: string; amount: number } | null>(null);
+  // The same for split sales: card parts already approved on the terminal but not yet recorded.
+  const [splitCharges, setSplitCharges] = useState<Charge[]>([]);
   
   const [activeItemForMod, setActiveItemForMod] = useState<any | null>(null);
   const [editingCartItemIdx, setEditingCartItemIdx] = useState<number | null>(null);
@@ -232,15 +242,25 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
   // Split sales are recorded by the server; errors reach the split dialog, which stays open to retry.
   const handleSplitSettle = async (parts: PaymentPart[]) => {
     // A Point terminal on this register charges each card part first; giving up part way leaves charges to refund.
-    const paid = await payCardParts({ token: session.offline ? undefined : session.token, payments: parts });
+    const paid = await payCardParts({ token: session.offline ? undefined : session.token, payments: parts, approved: splitCharges });
+    setSplitCharges(paid.charges);
+    const charged = format(t.terminal.charged, { amounts: paid.charges.map(charge => money(charge.amount)).join(', ') });
     if (!paid.payments) {
-      if (paid.charged.length) notify(format(t.terminal.charged, { amounts: paid.charged.map(money).join(', ') }), 'error');
+      if (paid.charges.length) notify(charged, 'error');
       return;
     }
     const payments = paid.payments;
     const payload = buildOrderPayload(cart, { table: selectedTable, payments });
     let settled: ReceiptOrder = { id: payload.id, items: payload.items, total: cartTotal, tax, tip: payments.reduce((sum, part) => sum + (part.tip || 0), 0), payments, settled_at: new Date().toISOString() };
-    try { settled = (await settleExpressOrder(payload, session.token || ''))?.order || settled; } catch (e: any) { if (e.message.includes('fetch') || e.message.includes('Network')) enqueueOfflineOperation({ kind: 'settle_order', payload, created_at: new Date().toISOString() }); else throw e; }
+    try { settled = (await settleExpressOrder(payload, session.token || ''))?.order || settled; } catch (e: any) {
+      if (e.message.includes('fetch') || e.message.includes('Network')) enqueueOfflineOperation({ kind: 'settle_order', payload, created_at: new Date().toISOString() });
+      // The cards are already paid on the terminal; the dialog shows this so they are refunded, not lost.
+      else throw paid.charges.length ? new Error(`${e.message} ${charged}`) : e;
+    }
+    // A charge from an earlier try that no part matched any more (the split changed) is paid but in no sale.
+    const leftover = paid.charges.filter(charge => !payments.some(part => part.terminal_charge_id === charge.id));
+    if (leftover.length) notify(format(t.terminal.charged, { amounts: leftover.map(charge => money(charge.amount)).join(', ') }), 'error');
+    setSplitCharges([]);
     setSplitting(false);
     setShowExpressPayModal(false);
     setCashTendered(null);
@@ -251,9 +271,13 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
 
   const handleRapidExpressSettle = async (paymentMethod: 'CASH' | 'CARD') => {
     setSubmitting(true);
+    let terminalChargeId: string | undefined;
     try {
-      let terminalChargeId: string | undefined;
-      if (paymentMethod === 'CARD' && !session.offline && usesTerminal(session.token)) {
+      if (paymentMethod === 'CARD' && !session.offline && usesTerminal(session.token) && approvedCharge?.amount === due) {
+        terminalChargeId = approvedCharge.id;
+      } else if (paymentMethod === 'CARD' && !session.offline && usesTerminal(session.token)) {
+        // The total changed since an earlier approved charge, so that one cannot be reused and needs a refund.
+        if (approvedCharge) notify(format(t.terminal.charged, { amounts: money(approvedCharge.amount) }), 'error');
         // A Point terminal on this register takes the card; the sale is recorded only once it is approved.
         const card = await payByCard({ token: session.token, amount: due });
         if (!card.ok) {
@@ -261,6 +285,7 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
           return;
         }
         terminalChargeId = card.terminalChargeId;
+        if (terminalChargeId) setApprovedCharge({ id: terminalChargeId, amount: due });
       } else if (paymentMethod === 'CARD') {
         const provider = localStorage.getItem('terminal_provider');
         if (provider === 'MERCADOPAGO') {
@@ -295,9 +320,12 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
       setReceipt(settled);
       setCart([]);
       setTip('');
+      setApprovedCharge(null);
     } catch (error) {
       setSubmitting(false);
-      notify(error instanceof Error ? error.message : t.order.settleFailed, 'error');
+      const reason = error instanceof Error ? error.message : t.order.settleFailed;
+      // The customer has paid; say so, or the cashier charges again or lets them leave with an unrecorded sale.
+      notify(terminalChargeId ? `${reason} ${format(t.terminal.charged, { amounts: money(due) })}` : reason, 'error');
     }
   };
 
@@ -318,7 +346,7 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
               onClick={() => { setMode('TABLE'); setSelectedTable(diningTables[0]); }}
               disabled={!diningTables.length}
               title={diningTables.length ? undefined : t.order.tablesNotSet}
-              style={{ opacity: diningTables.length ? 1 : 0.5, padding: '8px 14px', borderRadius: 0, border: 'none', background: mode === 'TABLE' ? '#00b368' : 'transparent', color: mode === 'TABLE' ? '#000' : '#ccc', fontWeight: 800, fontSize: '0.85rem', cursor: 'pointer', fontFamily: 'var(--font-mono)', display: 'flex', alignItems: 'center', gap: '6px', transition: 'all 0.2s' }}
+              style={{ opacity: diningTables.length ? 1 : 0.5, padding: '8px 14px', borderRadius: 0, border: 'none', background: mode === 'TABLE' ? 'var(--action)' : 'transparent', color: mode === 'TABLE' ? 'var(--on-action)' : 'var(--text-muted)', fontWeight: 800, fontSize: '0.85rem', cursor: 'pointer', fontFamily: 'var(--font-mono)', display: 'flex', alignItems: 'center', gap: '6px', transition: 'all 0.2s' }}
             >
               {t.order.tableMode}
             </button>
@@ -343,7 +371,7 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
             </>
           )}
           {/* Each location has its own menu, so a cart from the old one would not price. */}
-          <BranchSwitcher session={session} onChange={() => { localStorage.removeItem('merchantgo_mobile_cart_backup'); onBranchChange?.(); }} />
+          <BranchSwitcher session={session} onChange={() => { localStorage.removeItem(cartKey); onBranchChange?.(); }} />
           <ShiftControl
             offline={session.offline}
             onLock={onLock}
@@ -530,7 +558,7 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
                 onClick={() => setShowExpressPayModal(true)} 
                 disabled={cart.length === 0 || submitting} 
                 className="btn-staff" 
-                style={{ width: '100%', padding: '18px', fontSize: '1.25rem', opacity: cart.length === 0 ? 0.5 : 1, background: '#00cc52', color: '#000' }}
+                style={{ width: '100%', padding: '18px', fontSize: '1.25rem', opacity: cart.length === 0 ? 0.5 : 1 }}
               >
                 {format(t.order.rapidPay, { total: money(cartTotal) })}
               </button>
@@ -606,7 +634,7 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
                     <button 
                       key={amt}
                       onClick={() => setCashTendered(amt)}
-                      style={{ padding: '14px', borderRadius: 0, background: cashTendered === amt ? '#00cc52' : 'var(--border-glass)', border: '1px solid var(--border-glass)', color: cashTendered === amt ? '#000' : 'var(--text-main)', fontWeight: 800, fontSize: '1.3rem', fontFamily: 'var(--font-mono)', cursor: 'pointer', transition: '0.15s' }}
+                      style={{ padding: '14px', borderRadius: 0, background: cashTendered === amt ? 'var(--accent-success)' : 'var(--border-glass)', border: '1px solid var(--border-glass)', color: cashTendered === amt ? 'var(--on-success)' : 'var(--text-main)', fontWeight: 800, fontSize: '1.3rem', fontFamily: 'var(--font-mono)', cursor: 'pointer', transition: '0.15s' }}
                     >
                       {money(amt)}
                     </button>
@@ -624,11 +652,11 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-              <button onClick={() => handleRapidExpressSettle('CASH')} disabled={submitting} className="btn-staff" style={{ width: '100%', padding: '16px', fontSize: '1.15rem', background: '#00cc52', color: '#000' }}>
+              <button onClick={() => handleRapidExpressSettle('CASH')} disabled={submitting} className="btn-staff" style={{ width: '100%', padding: '16px', fontSize: '1.15rem', background: 'var(--accent-success)', color: 'var(--on-success)' }}>
                 {t.order.confirmCash}
               </button>
               
-              <button onClick={() => handleRapidExpressSettle('CARD')} disabled={submitting} className="btn-staff" style={{ width: '100%', padding: '16px', fontSize: '1.15rem', background: '#4f46e5', color: '#fff' }}>
+              <button onClick={() => handleRapidExpressSettle('CARD')} disabled={submitting} className="btn-staff" style={{ width: '100%', padding: '16px', fontSize: '1.15rem' }}>
                 {localStorage.getItem('terminal_provider') && localStorage.getItem('terminal_provider') !== 'NONE' 
                   ? format(t.order.sendTerminal, { provider: localStorage.getItem('terminal_provider') || '' }) 
                   : t.order.manualCard}
@@ -641,7 +669,7 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
               )}
 
               {(!localStorage.getItem('terminal_provider') || localStorage.getItem('terminal_provider') === 'NONE') && isAdmin && (
-                <button type="button" onClick={() => setShowAdminSettings(true)} style={{ background: 'none', border: 'none', padding: '8px 0', minHeight: '44px', color: '#8b84f9', cursor: 'pointer', fontSize: '0.85rem', textDecoration: 'underline' }}>
+                <button type="button" onClick={() => setShowAdminSettings(true)} style={{ background: 'none', border: 'none', padding: '8px 0', minHeight: '44px', color: 'var(--primary)', cursor: 'pointer', fontSize: '0.85rem', textDecoration: 'underline' }}>
                   {t.order.connectTerminal}
                 </button>
               )}

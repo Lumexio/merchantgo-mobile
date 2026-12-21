@@ -68,6 +68,19 @@ describe('card payments on a Mercado Pago terminal (Android)', () => {
     await act(async () => {});
     expect(document.body.textContent).toContain('Terminal offline');
     await act(async () => { button('Cancel payment').click(); });
-    expect(await result).toEqual({ payments: null, charged: [10] });
+    expect(await result).toEqual({ payments: null, charges: [{ id: 'tc_a', amount: 10 }] });
+  });
+
+  it('reuses a charge from a failed try for a part of the same amount', async () => {
+    localStorage.setItem(TERMINAL_KEY, 'NEWLAND_N950__A1');
+    createTerminalCharge.mockResolvedValueOnce(charge('tc_b', 'APPROVED', 20));
+    const result = payCardParts({ token: 't', payments: [{ method: 'CARD', amount: 10 }, { method: 'CARD', amount: 20 }], approved: [{ id: 'tc_a', amount: 10 }] });
+    await act(async () => {});
+    await act(async () => {});
+    expect(await result).toEqual({
+      payments: [{ method: 'CARD', amount: 10, terminal_charge_id: 'tc_a' }, { method: 'CARD', amount: 20, terminal_charge_id: 'tc_b' }],
+      charges: [{ id: 'tc_a', amount: 10 }, { id: 'tc_b', amount: 20 }],
+    });
+    expect(createTerminalCharge).toHaveBeenCalledTimes(1);
   });
 });

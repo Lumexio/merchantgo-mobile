@@ -207,6 +207,7 @@ const es: Strings = {
     soloOnlyAdmin: 'En modo Food Truck individual el administrador es el único operador',
     pinTaken: 'Ese PIN ya está asignado',
     invalidPin: 'PIN de empleado local no válido',
+    pinLocked: 'Demasiados PIN incorrectos. Inténtalo de nuevo en {seconds} segundos.',
     closeShiftFirst: '{name} debe cerrar primero el turno actual',
     startShiftOrders: 'Inicia un turno antes de registrar pedidos',
     startShiftZ: 'Inicia un turno antes de generar un corte Z',
