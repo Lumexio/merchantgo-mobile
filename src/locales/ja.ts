@@ -16,6 +16,7 @@ const ja: Strings = {
     soloFoodTruck: '個人フードトラック',
     multiStation: '複数ステーションのレストラン／バー',
     adminPin: '4桁のスタッフPIN',
+    businessType: '業種',
     setupFailed: '端末の設定に失敗しました',
     initRegister: 'レジを初期化',
     updatePrompt: 'アップデートがあります。バージョン{version}をダウンロードしますか？',

@@ -16,7 +16,7 @@ import {
   previewLocalMerge,
 } from '../localPos';
 import type { LocalSnapshot } from '../localPos';
-import { Dialog } from './ui';
+import { Button, Dialog, Field } from './ui';
 import { TerminalPicker } from './TerminalPayment';
 
 interface Props {
@@ -73,7 +73,7 @@ export function AdminSettings({ operator, onClose }: Props) {
             <h2>{t.admin.title}</h2>
             <p style={{ color: 'var(--text-muted)' }}>{t.admin.body}</p>
           </div>
-          <button onClick={onClose} className="btn-secondary">{t.admin.close}</button>
+          <Button variant="secondary" onClick={onClose}>{t.admin.close}</Button>
         </div>
 
         {/* Menu items section extracted to MenuRegistrationModal per ponytail simplifications */}
@@ -81,11 +81,11 @@ export function AdminSettings({ operator, onClose }: Props) {
         {!account ? (
           <section style={{ display: 'grid', gap: '12px', marginBottom: '24px' }}>
             <h3>{t.admin.connectAccount}</h3>
-            <input type="email" value={email} onChange={event => setEmail(event.target.value)} placeholder={t.admin.email} aria-label={t.admin.email} style={inputStyle} />
-            <input type="password" value={password} onChange={event => setPassword(event.target.value)} placeholder={t.admin.password} aria-label={t.admin.password} style={inputStyle} />
+            <Field label={t.admin.email} type="email" autoComplete="email" value={email} onChange={event => setEmail(event.target.value)} />
+            <Field label={t.admin.password} type="password" autoComplete="current-password" value={password} onChange={event => setPassword(event.target.value)} />
             <div style={{ display: 'flex', gap: '10px' }}>
-              <button onClick={() => authenticate(false)} className="btn-staff" style={{ flex: 1, padding: '12px' }}>{t.admin.logIn}</button>
-              <button onClick={() => authenticate(true)} className="btn-secondary" style={{ flex: 1, padding: '12px' }}>{t.admin.register}</button>
+              <Button onClick={() => authenticate(false)} style={{ flex: 1 }}>{t.admin.logIn}</Button>
+              <Button variant="secondary" onClick={() => authenticate(true)} style={{ flex: 1 }}>{t.admin.register}</Button>
             </div>
           </section>
         ) : (
@@ -93,27 +93,27 @@ export function AdminSettings({ operator, onClose }: Props) {
             <strong>{account.name} · {account.plan}</strong>
             {account.plan === 'FREE' && (
               <div style={{ display: 'flex', gap: '10px' }}>
-                <button onClick={() => connectGoogleDrive(account.token || '')} className="btn-secondary">{t.admin.connectDrive}</button>
-                <button onClick={async () => {
+                <Button variant="secondary" onClick={() => connectGoogleDrive(account.token || '')}>{t.admin.connectDrive}</Button>
+                <Button variant="secondary" onClick={async () => {
                   const result = await googleDriveStatus(account.token || '');
                   setStatus(result.connected ? t.admin.driveConnected : t.admin.driveNotConnected);
-                }} className="btn-secondary">{t.admin.checkDrive}</button>
+                }}>{t.admin.checkDrive}</Button>
               </div>
             )}
-            <button onClick={async () => {
+            <Button onClick={async () => {
               await previewSnapshot(createLocalSnapshot(), account);
               await pushSnapshot(createLocalSnapshot(), account);
               setStatus(t.admin.uploaded);
-            }} className="btn-staff" style={{ padding: '12px' }}>{t.admin.upload}</button>
-            <button onClick={async () => stage(await pullSnapshot(account))} className="btn-secondary" style={{ padding: '12px' }}>{t.admin.previewRemote}</button>
-            <button onClick={() => { setAccount(null); setPassword(''); setStatus(t.admin.disconnected); }} className="btn-secondary">{t.admin.disconnect}</button>
+            }}>{t.admin.upload}</Button>
+            <Button variant="secondary" onClick={async () => stage(await pullSnapshot(account))}>{t.admin.previewRemote}</Button>
+            <Button variant="secondary" onClick={() => { setAccount(null); setPassword(''); setStatus(t.admin.disconnected); }}>{t.admin.disconnect}</Button>
           </section>
         )}
 
         <section style={{ display: 'grid', gap: '10px' }}>
           <h3>{t.admin.backup}</h3>
-          <button onClick={download} className="btn-secondary">{t.admin.export}</button>
-          <label className="btn-secondary" style={{ textAlign: 'center', cursor: 'pointer' }}>
+          <Button variant="secondary" onClick={download}>{t.admin.export}</Button>
+          <label className="btn-secondary">
             {t.admin.previewFile}
             <input type="file" accept="application/json" hidden onChange={async event => {
               const file = event.target.files?.[0];
@@ -122,8 +122,8 @@ export function AdminSettings({ operator, onClose }: Props) {
           </label>
           {incoming && (
             <div style={{ display: 'flex', gap: '10px' }}>
-              <button onClick={() => { commitLocalMerge(incoming, 'local'); setIncoming(null); setStatus(t.admin.mergedLocal); }} className="btn-secondary" style={{ flex: 1 }}>{t.admin.mergeLocal}</button>
-              <button onClick={() => { commitLocalMerge(incoming, 'remote'); setIncoming(null); setStatus(t.admin.mergedRemote); }} className="btn-secondary" style={{ flex: 1 }}>{t.admin.mergeRemote}</button>
+              <Button variant="secondary" onClick={() => { commitLocalMerge(incoming, 'local'); setIncoming(null); setStatus(t.admin.mergedLocal); }} style={{ flex: 1 }}>{t.admin.mergeLocal}</Button>
+              <Button variant="secondary" onClick={() => { commitLocalMerge(incoming, 'remote'); setIncoming(null); setStatus(t.admin.mergedRemote); }} style={{ flex: 1 }}>{t.admin.mergeRemote}</Button>
             </div>
           )}
         </section>
@@ -131,22 +131,14 @@ export function AdminSettings({ operator, onClose }: Props) {
         <section style={{ display: 'grid', gap: '10px', marginTop: '24px' }}>
           <h3>{t.admin.terminal}</h3>
           <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>{t.admin.terminalHint}</p>
-          <select value={terminalProvider} onChange={e => { setTerminalProvider(e.target.value); localStorage.setItem('terminal_provider', e.target.value) }} style={inputStyle}>
+          <select value={terminalProvider} onChange={e => { setTerminalProvider(e.target.value); localStorage.setItem('terminal_provider', e.target.value) }} aria-label={t.admin.terminal} className="ui-input">
             <option value="NONE">{t.admin.manualEntry}</option>
             <option value="CLIP">Clip Terminal</option>
             <option value="MERCADOPAGO">MercadoPago Point</option>
           </select>
-          {operator.token && <TerminalPicker token={operator.token} style={inputStyle} />}
+          {operator.token && <TerminalPicker token={operator.token} />}
         </section>
         {status && <p style={{ marginTop: '18px', color: 'var(--accent-success)' }}>{status}</p>}
     </Dialog>
   );
 }
-
-const inputStyle = {
-  padding: '12px',
-  borderRadius: 0,
-  border: '1px solid var(--border-glass)',
-  background: 'var(--bg-input)',
-  color: 'var(--text-main)',
-};

@@ -44,7 +44,7 @@ describe('tips at payment', () => {
     const card = button(view, 'Manual Card');
     expect(card.className).toContain('btn-staff');
     expect(card.style.background).toBe('');
-    expect(button(view, 'Confirm Cash').style.background).toBe('var(--accent-success)');
+    expect(button(view, 'Confirm Cash').className).toContain('ui-success'); // .btn-staff.ui-success in index.css
     await act(async () => { button(view, 'Manual Card').click(); });
 
     const settle = fetchMock.mock.calls.find(([url]) => String(url).endsWith('/orders/settle'))!;
