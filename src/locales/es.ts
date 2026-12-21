@@ -204,6 +204,7 @@ const es: Strings = {
     storageFull: 'El almacenamiento está lleno. Conéctate a internet para sincronizar los pedidos anteriores antes de tomar nuevos.',
     initFirst: 'Primero inicializa la caja local',
     pinFormat: 'Usa un PIN de empleado de 4 dígitos',
+    pinGuessable: "Elige un PIN más difícil de adivinar: sin repetir un dígito, sin secuencias como 1234 y sin años.",
     soloOnlyAdmin: 'En modo Food Truck individual el administrador es el único operador',
     pinTaken: 'Ese PIN ya está asignado',
     invalidPin: 'PIN de empleado local no válido',

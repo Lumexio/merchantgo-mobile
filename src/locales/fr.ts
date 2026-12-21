@@ -204,6 +204,7 @@ const fr: Strings = {
     storageFull: "Le stockage est plein. Connectez-vous à internet pour synchroniser les commandes passées avant d'en prendre de nouvelles.",
     initFirst: "Initialisez d'abord la caisse locale",
     pinFormat: 'Utilisez un PIN employé à 4 chiffres',
+    pinGuessable: "Choisissez un PIN plus difficile à deviner : pas un seul chiffre répété, pas de suite comme 1234, pas une année.",
     soloOnlyAdmin: "En mode food truck solo, l'administrateur est le seul opérateur",
     pinTaken: 'Ce PIN est déjà attribué',
     invalidPin: 'PIN employé local incorrect',

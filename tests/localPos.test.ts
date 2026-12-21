@@ -26,8 +26,8 @@ describe('MerchantGo Mobile POS & Active Orders Suite', () => {
   });
 
   it('listLocalOrders returns only active shift orders from ORDERS_KEY', async () => {
-    await createLocalAdmin('Mobile Operator', '5678', 'SOLO_FOOD_TRUCK');
-    await startLocalShift('5678');
+    await createLocalAdmin('Mobile Operator', '5826', 'SOLO_FOOD_TRUCK');
+    await startLocalShift('5826');
 
     // 1. Initial list is empty
     expect(listLocalOrders()).toEqual([]);

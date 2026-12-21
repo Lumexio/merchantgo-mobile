@@ -202,6 +202,7 @@ const en = {
     storageFull: 'Storage is full. Connect to the internet to sync past orders before taking new ones.',
     initFirst: 'Initialize the local register first',
     pinFormat: 'Use a 4-digit staff PIN',
+    pinGuessable: "Choose a PIN that is harder to guess: not one digit repeated, a run like 1234, or a year.",
     soloOnlyAdmin: 'Solo Food Truck mode uses the admin as its only operator',
     pinTaken: 'That PIN is already assigned',
     invalidPin: 'Invalid local staff PIN',

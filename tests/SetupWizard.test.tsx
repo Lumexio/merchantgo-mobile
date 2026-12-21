@@ -30,7 +30,7 @@ describe('offline register setup', () => {
   });
 
   it('shows only to the owner of an offline register that has not been set up', async () => {
-    const owner = await createLocalAdmin('Ana', '1234', 'SOLO_FOOD_TRUCK');
+    const owner = await createLocalAdmin('Ana', '4731', 'SOLO_FOOD_TRUCK');
     expect((await render(owner)).querySelector('[role="dialog"]')).not.toBeNull();
     expect((await render({ ...owner, offline: false, token: 't' })).querySelector('[role="dialog"]')).toBeNull();
     localStorage.setItem('merchantgo.setup_done', '1');
@@ -38,7 +38,7 @@ describe('offline register setup', () => {
   });
 
   it('saves the currency and the first items, then closes', async () => {
-    const owner = await createLocalAdmin('Ana', '1234', 'SOLO_FOOD_TRUCK');
+    const owner = await createLocalAdmin('Ana', '4731', 'SOLO_FOOD_TRUCK');
     const onCatalogChange = vi.fn();
     const view = await render(owner, onCatalogChange);
     await act(async () => {
@@ -57,7 +57,7 @@ describe('offline register setup', () => {
   });
 
   it('skipping keeps the currency unset and adds nothing', async () => {
-    const owner = await createLocalAdmin('Ana', '1234', 'SOLO_FOOD_TRUCK');
+    const owner = await createLocalAdmin('Ana', '4731', 'SOLO_FOOD_TRUCK');
     const view = await render(owner);
     await act(async () => { button(view, 'Skip for now').click(); });
     expect(getLocalCatalog()).toEqual([]);
@@ -67,7 +67,7 @@ describe('offline register setup', () => {
   });
 
   it('never prints the old "My Business" placeholder as a business name', async () => {
-    await createLocalAdmin('Ana', '1234', 'SOLO_FOOD_TRUCK');
+    await createLocalAdmin('Ana', '4731', 'SOLO_FOOD_TRUCK');
     const key = Object.keys(localStorage).find(k => k.endsWith('config'))!;
     localStorage.setItem(key, JSON.stringify({ ...JSON.parse(localStorage.getItem(key)!), businessName: 'My Business' }));
     expect(getLocalBusinessName()).toBe('');
