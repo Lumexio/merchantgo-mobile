@@ -180,8 +180,9 @@ export interface CartLine {
  */
 export function buildOrderPayload<T extends object>(cart: CartLine[], fields: T) {
   return {
-    ...fields,
+    // A caller passes `id` to keep one sale's id across retries, so the server records it once.
     id: crypto.randomUUID(),
+    ...fields,
     total: Number(cart.reduce((sum, item) => sum + item.price * item.qty, 0).toFixed(2)),
     items: cart.map(item => `${item.customName} x${item.qty}`),
     lines: cart.map(item => ({

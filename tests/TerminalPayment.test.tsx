@@ -71,6 +71,11 @@ describe('card payments on a Mercado Pago terminal (Android)', () => {
     expect(await result).toEqual({ payments: null, charges: [{ id: 'tc_a', amount: 10 }] });
   });
 
+  it('keeps earlier approvals when no terminal is available on a retry', async () => {
+    const result = await payCardParts({ token: 't', payments: [{ method: 'CARD', amount: 10 }], approved: [{ id: 'tc_a', amount: 10 }] });
+    expect(result.charges).toEqual([{ id: 'tc_a', amount: 10 }]);
+  });
+
   it('reuses a charge from a failed try for a part of the same amount', async () => {
     localStorage.setItem(TERMINAL_KEY, 'NEWLAND_N950__A1');
     createTerminalCharge.mockResolvedValueOnce(charge('tc_b', 'APPROVED', 20));

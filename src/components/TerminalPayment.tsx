@@ -38,7 +38,7 @@ export type Charge = { id: string; amount: number };
 export async function payCardParts<P extends { method: 'CASH' | 'CARD'; amount: number; tip?: number }>(
   { token, payments, approved = [] }: { token?: string; payments: P[]; approved?: Charge[] },
 ): Promise<{ payments: (P & { terminal_charge_id?: string })[] | null; charges: Charge[] }> {
-  if (!usesTerminal(token)) return { payments, charges: [] };
+  if (!usesTerminal(token)) return { payments, charges: approved }; // earlier approvals still need a sale or a refund
   const unused = [...approved];
   const charges: Charge[] = [];
   const result: (P & { terminal_charge_id?: string })[] = [];

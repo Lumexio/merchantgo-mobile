@@ -3,7 +3,7 @@ import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { UIHost } from '../src/components/ui';
 import { money } from '../src/money';
-import { authenticateLocalPin, createLocalAdmin } from '../src/localPos';
+import { addLocalStaff, authenticateLocalPin, createLocalAdmin, startLocalShift } from '../src/localPos';
 import type { MerchantSession } from '../src/api/cloudClient';
 
 // A Point terminal is linked and approves every card as charge ch-1.
@@ -58,6 +58,30 @@ describe('local PINs', () => {
     }
   });
 
+  it('keeps counting wrong PINs when a right one is refused because another shift is open', async () => {
+    await createLocalAdmin('Ana', '4731', 'MULTI_STATION_BAR');
+    await addLocalStaff('Lu', '5826');
+    await startLocalShift('4731');
+    for (let i = 0; i < 4; i++) await expect(authenticateLocalPin('9999')).rejects.toThrow('Invalid local staff PIN');
+    await expect(authenticateLocalPin('5826')).rejects.toThrow('close');
+    await expect(authenticateLocalPin('9999')).rejects.toThrow('Invalid local staff PIN');
+    await expect(authenticateLocalPin('4731')).rejects.toThrow('Try again in 30 seconds');
+  });
+
+  it('signs in with an old PIN even when the hash upgrade cannot be saved', async () => {
+    await createLocalAdmin('Ana', '4731');
+    const config = JSON.parse(localStorage.getItem(CONFIG_KEY)!);
+    config.staff[0].pinHash = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('4731'))), b => b.toString(16).padStart(2, '0')).join('');
+    delete config.pinSalt;
+    localStorage.setItem(CONFIG_KEY, JSON.stringify(config));
+    const setItem = Storage.prototype.setItem;
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, key: string, value: string) {
+      if (key === CONFIG_KEY) throw new DOMException('Storage is full', 'QuotaExceededError');
+      return setItem.call(this, key, value);
+    });
+    await expect(authenticateLocalPin('4731')).resolves.toMatchObject({ name: 'Ana' });
+  });
+
   it('accepts a PIN saved by an older version and upgrades its hash', async () => {
     await createLocalAdmin('Ana', '4731');
     const config = JSON.parse(localStorage.getItem(CONFIG_KEY)!);
@@ -101,13 +125,16 @@ describe('order screen after review', () => {
   it('keeps each staff member\'s cart apart and drops the old shared one', async () => {
     globalThis.fetch = menu(() => ({ ok: true, json: async () => ({}) }) as Response) as unknown as typeof fetch;
     localStorage.setItem(CART_BACKUP_KEY, JSON.stringify([{ name: 'Old shared' }]));
-    localStorage.setItem(`${CART_BACKUP_KEY}:ana`, JSON.stringify([{ name: 'Ana item', price: 5, quantity: 1 }]));
+    localStorage.setItem(`${CART_BACKUP_KEY}:ana:`, JSON.stringify([{ name: 'Ana item', price: 5, quantity: 1 }]));
+    // Ana's cart from another location is never restored here.
+    localStorage.setItem(`${CART_BACKUP_KEY}:ben:uptown`, JSON.stringify([{ name: 'Uptown item', price: 5, quantity: 1 }]));
 
     await render(<OrderBuilderScreen session={session('ben')} onLock={vi.fn()} />);
 
     expect(localStorage.getItem(CART_BACKUP_KEY)).toBeNull();
-    expect(JSON.parse(localStorage.getItem(`${CART_BACKUP_KEY}:ben`)!)).toEqual([]);
-    expect(JSON.parse(localStorage.getItem(`${CART_BACKUP_KEY}:ana`)!)).toHaveLength(1);
+    expect(JSON.parse(localStorage.getItem(`${CART_BACKUP_KEY}:ben:`)!)).toEqual([]);
+    expect(JSON.parse(localStorage.getItem(`${CART_BACKUP_KEY}:ana:`)!)).toHaveLength(1);
+    expect(JSON.parse(localStorage.getItem(`${CART_BACKUP_KEY}:ben:uptown`)!)).toHaveLength(1);
   });
 
   it('says the card was charged when the sale is refused, and the retry reuses that charge', async () => {
@@ -131,6 +158,9 @@ describe('order screen after review', () => {
     expect(payByCard).toHaveBeenCalledTimes(1);
     const settles = fetchMock.mock.calls.filter(([url]) => String(url).endsWith('/orders/settle'));
     expect(settles.map(([, options]) => JSON.parse(String(options?.body)).terminalChargeId)).toEqual(['ch-1', 'ch-1']);
+    // The retry is the same sale, so the server records it once.
+    const [first, second] = settles.map(([, options]) => JSON.parse(String(options?.body)).id);
+    expect(second).toBe(first);
     expect(view.querySelector('.receipt-print')).not.toBeNull();
   });
 
