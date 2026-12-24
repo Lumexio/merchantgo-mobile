@@ -285,14 +285,28 @@ export async function authenticateLocalPin(pin: string): Promise<MerchantSession
     recordPinFailure();
     throw new Error(strings().errors.invalidPin);
   }
-  localStorage.removeItem(PIN_LOCK_KEY);
-  if (staff.pinHash !== current) {
-    staff.pinHash = current;
-    write(CONFIG_KEY, local);
-  }
+  const pinSalt = local.pinSalt;
   const shift = getLocalShift();
   if (shift && shift.staffId !== staff.id) throw new Error(format(strings().errors.closeShiftFirst, { name: shift.staffName }));
+  // Only a completed sign-in clears the count, so a refused one cannot be used to reset the lock.
+  localStorage.removeItem(PIN_LOCK_KEY);
+  if (staff.pinHash !== current) upgradePinHash(staff.id, current, pinSalt);
   return sessionFor(staff, local);
+}
+
+// Best effort: re-read the stored setup so a crew member saved during the PIN check is kept, and never block a valid
+// sign-in over this (a full storage, say); the next sign-in tries again.
+function upgradePinHash(staffId: string, pinHash: string, pinSalt: string | undefined) {
+  try {
+    const fresh = requireConfig();
+    if (fresh.pinSalt && fresh.pinSalt !== pinSalt) return;
+    const member = fresh.staff.find(member => member.id === staffId);
+    if (!member) return;
+    member.pinHash = pinHash;
+    write(CONFIG_KEY, { ...fresh, pinSalt });
+  } catch {
+    // retried at the next sign-in
+  }
 }
 
 export function getLocalShift(): LocalShift | null {

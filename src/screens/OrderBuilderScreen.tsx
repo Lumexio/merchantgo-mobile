@@ -1,11 +1,12 @@
 import { shownName } from '../names';
 import { format, useI18n } from '../i18n';
 import { money, withTax } from '../money';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Lock, Search, Plus, Minus, Utensils, Zap } from 'lucide-react';
 import { ModifierModal } from '../components/ModifierModal';
 import { addToOpenOrder, buildOrderPayload, fetchMenuCatalog, flushOfflineQueue, settleExpressOrder, submitOrderToCloud, fetchActiveOrders, enqueueOfflineOperation } from '../api/cloudClient';
 import type { MerchantSession } from '../api/cloudClient';
+import { BRANCH_KEY } from '../api/cloudClient';
 import { ShiftControl } from '../components/ShiftControl';
 import { AdminSettings } from '../components/AdminSettings';
 import { MenuRegistrationModal } from '../components/MenuRegistrationModal';
@@ -50,9 +51,11 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
   const [selectedTable, setSelectedTable] = useState(isSoloModeInit || !diningTables.length ? expressTables[0] : diningTables[0]);
   
   // Each staff member gets their own saved cart, so the next person to unlock never sees (or charges) someone else's.
-  const cartKey = `${CART_BACKUP_KEY}:${session.id}`;
+  // Per staff member and location: another location's menu would not price a cart saved here.
+  const cartKey = `${CART_BACKUP_KEY}:${session.id}:${localStorage.getItem(BRANCH_KEY) || session.branch_id || ''}`;
   const [cart, setCart] = useState<any[]>(() => {
     localStorage.removeItem(CART_BACKUP_KEY); // the old copy shared by every staff member
+    localStorage.removeItem(`${CART_BACKUP_KEY}:${session.id}`); // v1.4.1 to v1.4.3 kept one per staff member, any location
     try {
       const saved = localStorage.getItem(cartKey);
       return saved ? JSON.parse(saved) : [];
@@ -65,10 +68,22 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
   }, [cart, cartKey]);
   // A card the terminal approved whose sale the server then refused: a retry of that same cart and amount reuses it
   // instead of charging again. The cart is the sale, so a different sale with the same total never uses it.
-  const sale = JSON.stringify(cart);
-  const [approvedCharge, setApprovedCharge] = useState<{ id: string; amount: number; sale: string } | null>(null);
-  // The same for split sales: card parts already approved on the terminal but not yet recorded.
-  const [splitCharges, setSplitCharges] = useState<{ sale: string; charges: Charge[] }>({ sale: '', charges: [] });
+  // One sale per cart: retries keep its id (the server records the order once) and its approved card charges, whether
+  // the cashier pays by card or splits; an emptied cart ends the sale, so two customers' carts never share a charge.
+  const saleId = useRef(crypto.randomUUID());
+  const kept = useRef<Charge[]>([]);
+  const chargedNote = (charges: Charge[]) => format(t.terminal.charged, { amounts: charges.map(charge => money(charge.amount)).join(', ') });
+  // A recorded sale used some kept charges; any other was paid but holds no sale, so it needs a refund.
+  const settleKept = (used: Array<string | undefined>) => {
+    const unused = kept.current.filter(charge => !used.includes(charge.id));
+    if (unused.length) notify(chargedNote(unused), 'error');
+    kept.current = [];
+  };
+  useEffect(() => {
+    if (cart.length) return;
+    settleKept([]);
+    saleId.current = crypto.randomUUID();
+  }, [cart.length]); // eslint-disable-line react-hooks/exhaustive-deps
   
   const [activeItemForMod, setActiveItemForMod] = useState<any | null>(null);
   const [editingCartItemIdx, setEditingCartItemIdx] = useState<number | null>(null);
@@ -215,7 +230,7 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
     if (cart.length === 0) return;
     setSubmitting(true);
     try {
-      const payload = buildOrderPayload(cart, { table: selectedTable });
+      const payload = buildOrderPayload(cart, { id: saleId.current, table: selectedTable });
       let confirmation = format(t.order.orderConfirmed, { table: selectedTable });
       if (!session.offline) {
         // A table with an open order gets this round added to it; if the list cannot load, a new order is sent (or queued).
@@ -244,28 +259,21 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
   // Split sales are recorded by the server; errors reach the split dialog, which stays open to retry.
   const handleSplitSettle = async (parts: PaymentPart[]) => {
     // A Point terminal on this register charges each card part first; giving up part way leaves charges to refund.
-    // Charges from a different cart cannot pay this one; they need a refund.
-    const earlier = splitCharges.sale === sale ? splitCharges.charges : [];
-    if (splitCharges.sale !== sale && splitCharges.charges.length) notify(format(t.terminal.charged, { amounts: splitCharges.charges.map(charge => money(charge.amount)).join(', ') }), 'error');
-    const paid = await payCardParts({ token: session.offline ? undefined : session.token, payments: parts, approved: earlier });
-    setSplitCharges({ sale, charges: paid.charges });
-    const charged = format(t.terminal.charged, { amounts: paid.charges.map(charge => money(charge.amount)).join(', ') });
+    const paid = await payCardParts({ token: session.offline ? undefined : session.token, payments: parts, approved: kept.current });
+    kept.current = paid.charges;
     if (!paid.payments) {
-      if (paid.charges.length) notify(charged, 'error');
+      if (paid.charges.length) notify(chargedNote(paid.charges), 'error');
       return;
     }
     const payments = paid.payments;
-    const payload = buildOrderPayload(cart, { table: selectedTable, payments });
+    const payload = buildOrderPayload(cart, { id: saleId.current, table: selectedTable, payments });
     let settled: ReceiptOrder = { id: payload.id, items: payload.items, total: cartTotal, tax, tip: payments.reduce((sum, part) => sum + (part.tip || 0), 0), payments, settled_at: new Date().toISOString() };
     try { settled = (await settleExpressOrder(payload, session.token || ''))?.order || settled; } catch (e: any) {
       if (e.message.includes('fetch') || e.message.includes('Network')) enqueueOfflineOperation({ kind: 'settle_order', payload, created_at: new Date().toISOString() });
       // The cards are already paid on the terminal; the dialog shows this so they are refunded, not lost.
-      else throw paid.charges.length ? new Error(`${e.message} ${charged}`) : e;
+      else throw kept.current.length ? new Error(`${e.message} ${chargedNote(kept.current)}`) : e;
     }
-    // A charge from an earlier try that no part matched any more (the split changed) is paid but in no sale.
-    const leftover = paid.charges.filter(charge => !payments.some(part => part.terminal_charge_id === charge.id));
-    if (leftover.length) notify(format(t.terminal.charged, { amounts: leftover.map(charge => money(charge.amount)).join(', ') }), 'error');
-    setSplitCharges({ sale: '', charges: [] });
+    settleKept(payments.map(part => part.terminal_charge_id));
     setSplitting(false);
     setShowExpressPayModal(false);
     setCashTendered(null);
@@ -278,11 +286,11 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
     setSubmitting(true);
     let terminalChargeId: string | undefined;
     try {
-      if (paymentMethod === 'CARD' && !session.offline && usesTerminal(session.token) && approvedCharge?.amount === due && approvedCharge.sale === sale) {
-        terminalChargeId = approvedCharge.id;
+      const amount = Math.round(due * 100) / 100;
+      const reuse = kept.current.find(charge => charge.amount === amount);
+      if (paymentMethod === 'CARD' && !session.offline && usesTerminal(session.token) && reuse) {
+        terminalChargeId = reuse.id;
       } else if (paymentMethod === 'CARD' && !session.offline && usesTerminal(session.token)) {
-        // The cart or total changed since an earlier approved charge, so that one cannot be reused and needs a refund.
-        if (approvedCharge) notify(format(t.terminal.charged, { amounts: money(approvedCharge.amount) }), 'error');
         // A Point terminal on this register takes the card; the sale is recorded only once it is approved.
         const card = await payByCard({ token: session.token, amount: due });
         if (!card.ok) {
@@ -290,7 +298,7 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
           return;
         }
         terminalChargeId = card.terminalChargeId;
-        if (terminalChargeId) setApprovedCharge({ id: terminalChargeId, amount: due, sale });
+        if (terminalChargeId) kept.current = [...kept.current, { id: terminalChargeId, amount }];
       } else if (paymentMethod === 'CARD') {
         const provider = localStorage.getItem('terminal_provider');
         if (provider === 'MERCADOPAGO') {
@@ -310,7 +318,7 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
         }
       }
 
-      const payload = buildOrderPayload(cart, { paymentMethod, table: selectedTable, ...(tipAmount ? { tip: tipAmount } : {}), ...(terminalChargeId ? { terminalChargeId } : {}) });
+      const payload = buildOrderPayload(cart, { id: saleId.current, paymentMethod, table: selectedTable, ...(tipAmount ? { tip: tipAmount } : {}), ...(terminalChargeId ? { terminalChargeId } : {}) });
       // Queued or offline sales show the register's own total; the server prices queued ones on sync.
       let settled: ReceiptOrder = { id: payload.id, items: payload.items, total: cartTotal, tax, tip: tipAmount, payment_method: paymentMethod, settled_at: new Date().toISOString() };
       if (!session.offline) {
@@ -323,14 +331,14 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
       setShowExpressPayModal(false);
       setCashTendered(null);
       setReceipt(settled);
+      settleKept([terminalChargeId]);
       setCart([]);
       setTip('');
-      setApprovedCharge(null);
     } catch (error) {
       setSubmitting(false);
       const reason = error instanceof Error ? error.message : t.order.settleFailed;
       // The customer has paid; say so, or the cashier charges again or lets them leave with an unrecorded sale.
-      notify(terminalChargeId ? `${reason} ${format(t.terminal.charged, { amounts: money(due) })}` : reason, 'error');
+      notify(kept.current.length ? `${reason} ${chargedNote(kept.current)}` : reason, 'error');
     }
   };
 
