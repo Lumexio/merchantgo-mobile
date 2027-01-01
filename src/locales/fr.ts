@@ -109,6 +109,10 @@ const fr: Strings = {
   },
   note: { title: 'Note pour la cuisine', label: 'Note pour la cuisine (allergies, sans oignon…)', price: 'Prix :', save: 'Enregistrer →', close: 'Fermer' },
   order: {
+    soldOut: 'Épuisé',
+    left: 'Encore {count}',
+    soldOutConfirm: 'StockMachine n’a plus de stock pour {name}. Le vendre quand même ?',
+    sellAnyway: 'Vendre quand même',
     removeOne: 'Retirer un : {item}',
     addOne: 'Ajouter un : {item}',
     screenTitle: 'Commande',
