@@ -147,6 +147,8 @@ export async function fetchMenuCatalog(session: MerchantSession) {
     price: Number(item.price || 0),
     image: '🍽️',
     optionGroups: item.option_groups as OptionGroup[] | undefined,
+    // What StockMachine stock still covers: null when it tracks nothing for this item, 0 when sold out.
+    stockServings: typeof item.stock_servings === 'number' ? item.stock_servings : null,
   }));
 }
 

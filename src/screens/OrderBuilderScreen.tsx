@@ -114,6 +114,14 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
     return matchesCat && matchesSearch;
   });
 
+  // Counts from StockMachine can lag a minute, so going past them asks instead of refusing.
+  const pickItem = async (item: any) => {
+    const inCart = cart.filter(line => line.menuItemId === item.id).reduce((sum, line) => sum + line.qty, 0);
+    if (item.stockServings != null && inCart >= item.stockServings
+      && !(await ask(format(t.order.soldOutConfirm, { name: item.name }), { confirmLabel: t.order.sellAnyway }))) return;
+    setActiveItemForMod(item);
+  };
+
   const handleAddItemToCart = (modifiedItem: any) => {
     const existsIndex = cart.findIndex(c => c.customName === modifiedItem.customName);
     if (existsIndex >= 0) {
@@ -484,13 +492,15 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
               </div>
             )}
             {filteredCatalog.map(it => (
-              <button type="button" key={it.id} onClick={() => setActiveItemForMod(it)} className="glass-tablet menu-card">
+              <button type="button" key={it.id} onClick={() => pickItem(it)} className="glass-tablet menu-card">
                 <span style={{ display: 'block' }}>
                   <span style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
                     <span aria-hidden="true" style={{ fontSize: '2.6rem' }}>{it.image}</span>
                   </span>
                   <span style={{ display: 'block', fontSize: '1.3rem', fontWeight: 700, color: 'var(--text-main)', marginBottom: '4px' }}>{it.name}</span>
                   <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{it.cat}</span>
+                  {it.stockServings === 0 && <span data-test="sold-out" style={{ display: 'block', marginTop: '6px', fontSize: '0.85rem', fontWeight: 700, color: 'var(--accent-error)' }}>{t.order.soldOut}</span>}
+                  {it.stockServings > 0 && <span data-test="servings-left" style={{ display: 'block', marginTop: '6px', fontSize: '0.85rem', color: 'var(--text-muted)' }}>{format(t.order.left, { count: it.stockServings })}</span>}
                 </span>
 
                 <span style={{ marginTop: '16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>

@@ -107,6 +107,10 @@ const en = {
   },
   note: { title: 'Kitchen note', label: 'Kitchen note (allergies, no onions…)', price: 'Item price:', save: 'Save →', close: 'Close' },
   order: {
+    soldOut: 'Sold out',
+    left: '{count} left',
+    soldOutConfirm: 'StockMachine has no stock left for {name}. Sell it anyway?',
+    sellAnyway: 'Sell anyway',
     removeOne: 'Remove one {item}',
     addOne: 'Add one {item}',
     screenTitle: 'Order',
