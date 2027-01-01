@@ -109,6 +109,10 @@ const ru: Strings = {
   },
   note: { title: 'Заметка для кухни', label: 'Заметка для кухни (аллергии, без лука…)', price: 'Цена:', save: 'Сохранить →', close: 'Закрыть' },
   order: {
+    soldOut: 'Нет в наличии',
+    left: 'Осталось {count}',
+    soldOutConfirm: 'В StockMachine не осталось запасов для «{name}». Всё равно продать?',
+    sellAnyway: 'Всё равно продать',
     removeOne: 'Убрать одну позицию: {item}',
     addOne: 'Добавить ещё: {item}',
     screenTitle: 'Заказ',

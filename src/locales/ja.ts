@@ -109,6 +109,10 @@ const ja: Strings = {
   },
   note: { title: 'キッチンへのメモ', label: 'キッチンへのメモ（アレルギー、玉ねぎ抜きなど）', price: '価格：', save: '保存 →', close: '閉じる' },
   order: {
+    soldOut: '売り切れ',
+    left: '残り {count}',
+    soldOutConfirm: 'StockMachine に {name} の在庫がありません。それでも販売しますか？',
+    sellAnyway: '販売する',
     removeOne: '{item} を1つ減らす',
     addOne: '{item} を1つ増やす',
     screenTitle: '注文',
