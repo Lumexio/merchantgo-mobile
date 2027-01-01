@@ -103,6 +103,7 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
     cat: item.category,
     price: item.price,
     image: '🍽️',
+    stockServings: null as number | null, // offline catalogs know nothing of StockMachine stock
   }));
   const [catalog, setCatalog] = useState(() => session.offline ? displayCatalog(getLocalCatalog()) : []);
   const [catalogNotice, setCatalogNotice] = useState('');
@@ -500,7 +501,7 @@ export const OrderBuilderScreen: React.FC<OrderBuilderProps> = ({ session, onLoc
                   <span style={{ display: 'block', fontSize: '1.3rem', fontWeight: 700, color: 'var(--text-main)', marginBottom: '4px' }}>{it.name}</span>
                   <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{it.cat}</span>
                   {it.stockServings === 0 && <span data-test="sold-out" style={{ display: 'block', marginTop: '6px', fontSize: '0.85rem', fontWeight: 700, color: 'var(--accent-error)' }}>{t.order.soldOut}</span>}
-                  {it.stockServings > 0 && <span data-test="servings-left" style={{ display: 'block', marginTop: '6px', fontSize: '0.85rem', color: 'var(--text-muted)' }}>{format(t.order.left, { count: it.stockServings })}</span>}
+                  {it.stockServings != null && it.stockServings > 0 && <span data-test="servings-left" style={{ display: 'block', marginTop: '6px', fontSize: '0.85rem', color: 'var(--text-muted)' }}>{format(t.order.left, { count: it.stockServings })}</span>}
                 </span>
 
                 <span style={{ marginTop: '16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
